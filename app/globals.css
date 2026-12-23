@@ -19908,6 +19908,8 @@ html[data-admin-theme='light'] .admin-sheet {
     height: 100%;
     pointer-events: none;
     z-index: 0;
+    /* 사이드바와 같은 이유 — 'KTDOC 관리 콘솔' 글자 위로는 지나가지 않는다 */
+    mask-image: linear-gradient(90deg, transparent 40%, #000 66%);
   }
 }
 

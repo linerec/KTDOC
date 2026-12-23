@@ -1,181 +1,377 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  CAST_SECONDS, STRAND_COUNT, silkPoint, strandStart,
+  type Box, type SilkMotion, type SilkPoint, type SilkScene,
+} from '@/lib/headerSilk';
 
 /**
- * 헤더 Top Bar의 한국적·단아한 선 인터랙션.
+ * 헤더의 삼색 비단 자락 — 로고의 세 붓질이 한삼(긴 소매)처럼 풀려 나온다.
  *
- * 주어진 glowy-waves 히어로의 기법(마우스에 반응하는 캔버스 곡선)을 참조하되,
- * 화려한 글로우 웨이브 대신 "붓이 한 번에 그은 가로 획" 세 줄로 절제했다.
- * - 색: KTDOC 로고 상단 스우시의 세 붓질 — 적(224,47,50)·황(240,148,26)·청(27,110,182).
- *   애니메이션과 로고가 같은 팔레트로 테마를 공유한다.
- * - 곡선뿐 아니라 굵기도 붓획처럼 부드럽게 변조된다(가변 두께 리본). 저주파 사인 합으로
- *   불규칙하되 매끄럽게 부풀고 잦아든다.
- * - 마우스가 헤더 위에 있을 때만 그 근처 획에 붓압이 실리듯 진폭·굵기가 함께 부풀고,
- *   벗어나면 가라앉는다.
- * - prefers-reduced-motion·비가시 탭에서는 흐름을 멈춰 조용하고 가볍게 둔다.
+ * 모양과 '글자를 피하는 규칙'은 lib/headerSilk.ts에 있고 여기는 그리기와 시간만 맡는다.
  *
- * pointer-events:none이며 header-inner 뒤(z-index:0)에 깔린다. 크기는 부모(#main-header)를
- * ResizeObserver로 추종하므로 로고 확대/축소(스크롤)에도 자동 대응한다.
+ * 움직임의 원칙은 정중동(靜中動)이다. 평소에는 느린 호흡뿐이고, 큰 동작은 까닭이 있을 때만 난다.
+ * - 처음 들어왔을 때 한 번 펼쳐진다(탭마다 한 번. 메뉴를 옮길 때마다 다시 펼치지 않는다)
+ * - 뿌림사위: 로고에 마우스를 올리거나, 한참 고요했을 때 파동 하나가 지나간다
+ * - 마우스가 지나가면 비켜나고, 스크롤하면 바람을 탄다(휴대폰에서는 이것이 손맛이다)
+ * - 본문을 읽는 동안(스크롤된 상태)에는 잦아들어 완전히 멈춘다. 그동안 CPU도 쓰지 않는다
+ * - prefers-reduced-motion에서는 펼쳐진 한 장면을 그대로 둔다
  *
- * 부모 크기를 따라가는 범용 캔버스라 다른 호스트에서도 재사용할 수 있다 —
- * className으로 배치 스타일만 바꾼다(예: 관리 콘솔 사이드바 브랜드 .admin-brand-waves).
+ * 로고가 없는 곳(관리 콘솔 사이드바·상단바)에서도 쓴다. 거기서는 뿌림과 마우스 반응 없이
+ * 느린 흐름만 남긴다 — 일하는 화면이라 눈길을 끌 까닭이 없다.
+ *
+ * shadowBlur는 쓰지 않는다. 매 프레임 번짐을 계산하는 비용이 전체의 대부분이었다.
  */
 
-interface Stroke {
-  baseRatio: number; // 헤더 높이 대비 기준선(0=위, 1=아래)
-  amplitude: number; // 기본 진폭(px) — 작을수록 단아
-  wavelength: number; // 파장(px)
-  speed: number; // 가로 흐름 속도(상대)
-  phase: number; // 위상차(어긋나게)
-  width: number; // 평균 획 굵기(px) — 실제 굵기는 이 값을 중심으로 변조된다
-  widthVar: number; // 굵기 변조 폭(0~1) — 클수록 붓압 강약이 뚜렷
-  color: string; // "r, g, b"
-  alpha: number; // 기본 불투명도
+type Rgb = readonly [number, number, number];
+interface Palette {
+  /** 로고 파일에서 뽑은 획의 색 — 이음매가 보이지 않으려면 로고와 같아야 한다 */
+  stroke: readonly Rgb[];
+  /** 비단으로 풀린 뒤의 색 */
+  silk: readonly Rgb[];
+  /** 바탕·접힌 그늘·올·가장자리의 농도 */
+  body: number;
+  fold: number;
+  thread: number;
+  edge: number;
+  blend: GlobalCompositeOperation;
+}
+const PALETTE: Record<'light' | 'dark', Palette> = {
+  // 한지 위: 겹친 곳이 진해지는 얇은 천
+  light: {
+    stroke: [[245, 50, 57], [254, 154, 28], [31, 115, 188]],
+    silk: [[222, 52, 58], [236, 148, 34], [38, 112, 184]],
+    body: 0.2, fold: 0.13, thread: 0.16, edge: 0.42, blend: 'multiply',
+  },
+  // 먹 위: 겹친 곳이 밝아지는 얇은 천. 로고의 짙은 파랑은 먹에 묻혀 밝은 쪽으로 옮긴다
+  dark: {
+    stroke: [[238, 8, 13], [254, 137, 0], [0, 68, 175]],
+    silk: [[232, 58, 54], [240, 158, 52], [58, 128, 214]],
+    body: 0.24, fold: 0.17, thread: 0.17, edge: 0.5, blend: 'screen',
+  },
+};
+
+const INTRO_SECONDS = 2.8;
+const REST_BEFORE_CAST = 24; // 고요가 이만큼 이어지면 뿌림 하나
+const CAST_COOLDOWN = 3;
+const SEEN_KEY = 'header-silk-seen';
+
+/**
+ * 헤더는 페이지마다 새로 마운트된다. 흐름이 끊기지 않게 시간은 모듈이 들고 있는다.
+ *
+ * 시각이 아니라 '그린 만큼 흐른 시간'으로 센다. 첫 화면은 페이지를 불러오느라 바빠
+ * 프레임이 통째로 빠지는데, 시각으로 재면 그 사이 펼침이 끝나 버려 아무도 보지 못한다.
+ */
+const clock = { phase: 6, intro: Infinity, casts: [] as Array<{ age: number; strength: number }>, sinceCast: Infinity, painted: false };
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const nowSec = () => performance.now() / 1000;
+const mix = (a: Rgb, b: Rgb, t: number) =>
+  `${Math.round(a[0] + (b[0] - a[0]) * t)}, ${Math.round(a[1] + (b[1] - a[1]) * t)}, ${Math.round(a[2] + (b[2] - a[2]) * t)}`;
+/** 손에서 던져진 천처럼 빠르게 나가 천천히 내려앉는다 */
+const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 2.3);
+
+function measure(host: HTMLElement, canvas: HTMLElement): SilkScene {
+  const base = canvas.getBoundingClientRect();
+  const box = (el: Element | null): Box | null => {
+    const r = el?.getBoundingClientRect();
+    return r && r.width > 0 && r.height > 0 ? { x: r.x - base.x, y: r.y - base.y, w: r.width, h: r.height } : null;
+  };
+  const logo = box(host.querySelector('.header-logo img'));
+  const crop = box(host.querySelector('.header-logo'));
+  const nav = box(host.querySelector('#main-nav'));
+  // 드로어(모바일)도 #main-nav다. 헤더 아래쪽에 가로로 깔린 것만 메뉴 바로 친다
+  const bar = nav && nav.x < 1 && nav.y > base.height * 0.4 ? nav.y : base.height;
+  // 데스크톱에서 스크롤하면 로고단의 높이가 0으로 접힌다(globals.css의 max-height)
+  const shown = logo ? Math.min(1, (crop?.h ?? 0) / logo.h) : 1;
+  return {
+    width: base.width,
+    height: base.height,
+    floor: bar,
+    logo,
+    toolbar: box(host.querySelector('.header-auth')),
+    burger: box(host.querySelector('.mobile-menu-btn')),
+    fold: logo ? 1 - shown : 0,
+  };
 }
 
-// 로고 스우시 순서(위→아래)를 따라 적·황·청을 배치한다.
-const STROKES: Stroke[] = [
-  // 赤 — 로고 맨 위 붉은 붓질. 가장 또렷하다.
-  { baseRatio: 0.46, amplitude: 7, wavelength: 560, speed: 0.55, phase: 0, width: 2.6, widthVar: 0.92, color: '224, 47, 50', alpha: 0.3 },
-  // 黃 — 가운데 금빛 붓질. 위상이 어긋나 赤을 뒤따른다.
-  { baseRatio: 0.58, amplitude: 6, wavelength: 700, speed: 0.42, phase: Math.PI / 1.6, width: 2.4, widthVar: 0.88, color: '240, 148, 26', alpha: 0.26 },
-  // 靑 — 맨 아래 푸른 붓질. 가장 길고 느긋하게 흐른다.
-  { baseRatio: 0.7, amplitude: 8, wavelength: 780, speed: 0.32, phase: Math.PI, width: 2.2, widthVar: 0.85, color: '27, 110, 182', alpha: 0.24 },
-];
+function paint(ctx: CanvasRenderingContext2D, scene: SilkScene, motion: SilkMotion, palette: Palette) {
+  const { width, height } = scene;
+  ctx.clearRect(0, 0, width, height);
+  ctx.globalCompositeOperation = palette.blend;
+  const step = width < 700 ? 4 : 7;
+  const threads = height < 120 ? 6 : 9;
 
-const BUMP_RADIUS = 220; // 마우스 붓압이 미치는 가로 범위(px)
-const BUMP_STRENGTH = 12; // 마우스 근처 추가 진폭(px)
+  for (let i = 0; i < STRAND_COUNT; i++) {
+    const xs: number[] = [];
+    const ps: SilkPoint[] = [];
+    for (let x = strandStart(scene, i); x < width + step; x += step) {
+      xs.push(x);
+      ps.push(silkPoint(scene, motion, i, x));
+    }
+    if (xs.length < 2) continue;
+
+    const x0 = xs[0];
+    const x1 = xs[xs.length - 1];
+    /** 가로로 흐르는 농담. solid=true면 로고 가까이에서 획처럼 불투명해진다 */
+    const tint = (alpha: number, solid: boolean, sheen: number) => {
+      const g = ctx.createLinearGradient(x0, 0, x1, 0);
+      const stops = 30;
+      for (let k = 0; k <= stops; k++) {
+        // 이음매가 있는 시작부에 눈금을 촘촘히 둔다
+        const u = Math.pow(k / stops, 1.7);
+        const p = ps[Math.min(ps.length - 1, Math.round(u * (ps.length - 1)))];
+        const light = 1 - sheen + sheen * (0.5 + 0.5 * Math.sin(p.twist * 2 + 0.6));
+        const a = (solid ? 1 + (alpha * light - 1) * p.silk : alpha * light * p.silk) * p.ink;
+        g.addColorStop(u, `rgba(${mix(palette.stroke[i], palette.silk[i], p.silk)}, ${a.toFixed(3)})`);
+      }
+      return g;
+    };
+    /** 폭의 비율 from~to(-1~1) 사이를 한 겹 칠한다 */
+    const band = (from: (p: SilkPoint) => number, to: (p: SilkPoint) => number) => {
+      ctx.beginPath();
+      for (let k = 0; k < xs.length; k++) ctx.lineTo(xs[k], ps[k].y + ps[k].half * from(ps[k]));
+      for (let k = xs.length - 1; k >= 0; k--) ctx.lineTo(xs[k], ps[k].y + ps[k].half * to(ps[k]));
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    // 바탕 한 겹, 그 위에 접힌 그늘 두 겹. 비틀리면서 그늘이 한쪽 가장자리로 쏠린다
+    // (바탕은 폭의 절댓값으로 칠한다. 뒤집히는 한 점에서 틈이 벌어지지 않게)
+    ctx.fillStyle = tint(palette.body, true, 0.35);
+    band((p) => -Math.sign(p.half), (p) => Math.sign(p.half));
+    ctx.fillStyle = tint(palette.fold, false, 0.6);
+    band((p) => 0.15 - 0.55 * Math.sin(p.twist), () => 1);
+    band((p) => 0.6 - 0.3 * Math.sin(p.twist), () => 1);
+
+    // 결 — 비틀리는 곳에서 한 점으로 모였다 부채처럼 펴지는 올. 가장자리 두 올만 또렷하다
+    const inner = tint(palette.thread, false, 0.5);
+    const selvage = tint(palette.edge, false, 0.3);
+    for (let n = 0; n < threads; n++) {
+      const v = (n / (threads - 1)) * 2 - 1;
+      const edge = Math.abs(v) === 1;
+      ctx.strokeStyle = edge ? selvage : inner;
+      ctx.lineWidth = edge ? 0.9 : 0.6;
+      ctx.beginPath();
+      for (let k = 0; k < xs.length; k++) ctx.lineTo(xs[k], ps[k].y + ps[k].half * v);
+      ctx.stroke();
+    }
+  }
+}
 
 export default function HeaderWaves({ className = 'header-waves' }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const canvas = canvasRef.current;
     const host = canvas?.parentElement;
-    if (!canvas || !host) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !host || !ctx) return;
 
+    const root = document.documentElement;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    let width = 1;
-    let height = 1;
-    let t = 0;
-    // 마우스: x는 헤더 폭 대비 비율(0~1)로 둬서 resize와 무관하게 안정적.
-    const cur = { x: 0.5, inside: 0 };
-    const target = { x: 0.5, inside: 0 };
+    let scene = measure(host, canvas);
+    const branded = scene.logo !== null;
+    let palette = PALETTE.light;
+    let raf = 0;
+    let last = nowSec();
+    let drawnAt = 0;
+    let settleUntil = 0; // 헤더 크기·정렬이 바뀌는 동안만 매 프레임 다시 잰다
+    let quietSince = nowSec();
+    let speed = 1;
+    // 용수철로 따라가는 값들 — 도중에 방향이 바뀌어도 속도가 이어진다
+    const wind = { v: 0, to: 0, vel: 0 };
+    const pull = { v: 0, to: 0, vel: 0 };
+    const px = { v: 0, to: 0, vel: 0 };
+    const spring = (s: { v: number; to: number; vel: number }, stiff: number, damp: number, dt: number) => {
+      s.vel += ((s.to - s.v) * stiff - s.vel * damp) * dt;
+      s.v += s.vel * dt;
+    };
+    const mouse = { y: 0, onLogo: false };
+    let scrollY = window.scrollY;
 
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-      const mouseX = cur.x * width;
-
-      for (const s of STROKES) {
-        const baseY = height * s.baseRatio;
-        // 굵기 변조의 파장 — 곡선 파장에 묶어 스케일을 일치시킨다(저주파 2겹).
-        const w1 = s.wavelength * 0.28;
-        const w2 = s.wavelength * 0.13;
-
-        // 중심선(x, y)과 반폭(half)을 함께 샘플링한다.
-        const pts: Array<[number, number, number]> = [];
-        for (let x = 0; x <= width; x += 2) {
-          const flow = Math.sin((x / s.wavelength) * Math.PI * 2 + t * 0.01 * s.speed + s.phase);
-          // 마우스 근접도(가우시안). 헤더 밖이면 cur.inside→0으로 사라진다.
-          const d = (x - mouseX) / BUMP_RADIUS;
-          const g = Math.exp(-d * d) * cur.inside;
-          const bump = g * BUMP_STRENGTH * Math.sin(t * 0.02 + x * 0.012 + s.phase);
-          const y = baseY + flow * s.amplitude + bump;
-          // 붓획 두께: 저주파 사인 합으로 부드럽게 강약을 준 뒤, 마우스 근처는 붓압으로 부풀린다.
-          const nz =
-            Math.sin(x / w1 + t * 0.006 * s.speed + s.phase) +
-            0.6 * Math.sin(x / w2 - t * 0.004 * s.speed + s.phase * 1.7);
-          const profile = 1 + s.widthVar * (nz / 1.6); // ≈ [1-var, 1+var]
-          const half = Math.max(0.35, s.width * 0.5 * profile * (1 + g * 0.9));
-          pts.push([x, y, half]);
-        }
-
-        // 가변 두께 리본: 위 모서리를 →로, 아래 모서리를 ←로 이어 닫고 채운다.
-        ctx.beginPath();
-        for (let i = 0; i < pts.length; i++) {
-          const [x, y, half] = pts[i];
-          if (i === 0) ctx.moveTo(x, y - half);
-          else ctx.lineTo(x, y - half);
-        }
-        for (let i = pts.length - 1; i >= 0; i--) {
-          const [x, y, half] = pts[i];
-          ctx.lineTo(x, y + half);
-        }
-        ctx.closePath();
-        ctx.fillStyle = `rgba(${s.color}, ${s.alpha})`;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = `rgba(${s.color}, ${Math.min(1, s.alpha * 1.6)})`;
-        ctx.fill();
+    const readTheme = () => {
+      // 지면이 어두우면 어두운 팔레트. 공개·콘솔 두 테마 속성을 따로 알 필요가 없다
+      const ground = getComputedStyle(host).getPropertyValue('--bg-rgb').split(',').map(Number);
+      palette = PALETTE[(ground[0] || 0) > 128 ? 'light' : 'dark'];
+    };
+    const resize = (dt = Infinity) => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const bw = Math.round(w * dpr);
+      const bh = Math.round(h * dpr);
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const before = scene.toolbar;
+      scene = measure(host, canvas);
+      // 로그인 상태가 확인되면 버튼 묶음이 한순간에 넓어진다. 자락은 천천히 비켜 준다
+      if (before && scene.toolbar) {
+        const x = scene.toolbar.x + (before.x - scene.toolbar.x) * Math.exp(-dt * 5.5);
+        scene.toolbar = { ...scene.toolbar, x, w: scene.toolbar.x + scene.toolbar.w - x };
       }
     };
-
-    const resize = () => {
-      const rect = host.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (reduce) render(); // 정적 모드: 크기가 바뀔 때만 다시 그린다.
+    const cast = (strength: number) => {
+      if (!branded || clock.sinceCast < CAST_COOLDOWN || clock.intro < INTRO_SECONDS) return;
+      clock.sinceCast = 0;
+      clock.casts.push({ age: 0, strength });
     };
+    const draw = () => {
+      if (scene.width < 2 || scene.height < 2) return;
+      paint(ctx, scene, {
+        phase: clock.phase,
+        reveal: !branded || reduce ? 1 : easeOut(clock.intro / INTRO_SECONDS),
+        wind: Math.max(-1, Math.min(1, wind.v)),
+        casts: reduce ? [] : clock.casts,
+        pointer: { x: px.v, y: mouse.y, pull: Math.max(0, pull.v) },
+      }, palette);
+      clock.painted = true;
+    };
+
+    const frame = () => {
+      raf = 0;
+      const t = nowSec();
+      const dt = Math.min(0.05, t - last);
+      const settling = t < settleUntil;
+      if (settling) resize(dt);
+      if (scene.width < 2) return; // 감춰진 자리(예: 데스크톱의 콘솔 상단바). 보이면 ResizeObserver가 깨운다
+
+      const reading = branded && window.scrollY > 50;
+      const intro = clock.intro < INTRO_SECONDS;
+      const swaying = Math.abs(wind.v) + Math.abs(wind.vel) + Math.abs(wind.to) > 0.004;
+      const pointed = pull.to > 0 || pull.v > 0.004;
+      const lively = settling || intro || swaying || pointed || clock.casts.length > 0;
+
+      // 느리게 흐를 때는 초당 30장이면 충분하다
+      if (!lively && t - drawnAt < 0.031) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      last = t;
+      speed += ((reading ? 0 : 1) - speed) * (1 - Math.exp(-dt * 1.6));
+      clock.phase += dt * speed;
+      clock.intro += dt;
+      clock.sinceCast += dt;
+      for (const c of clock.casts) c.age += dt;
+      clock.casts = clock.casts.filter((c) => c.age < CAST_SECONDS + 0.6);
+      wind.to *= Math.exp(-dt * 3.4);
+      spring(wind, 46, 5.4, dt); // 살짝 되흔들리다 멎는다
+      spring(pull, 60, 13, dt);
+      spring(px, 90, 17, dt);
+      if (lively || reading) quietSince = t;
+      else if (t - quietSince > REST_BEFORE_CAST) cast(0.55);
+      draw();
+      drawnAt = t;
+      // 읽는 동안 다 잦아들면 멈춘다. 스크롤·크기 변화·테마 변화가 다시 깨운다
+      if (reading && !lively && speed < 0.02) return;
+      raf = requestAnimationFrame(frame);
+    };
+    const wake = () => {
+      if (reduce) {
+        resize();
+        draw();
+        return;
+      }
+      if (raf || document.hidden || canvas.clientWidth === 0) return;
+      last = nowSec();
+      raf = requestAnimationFrame(frame);
+    };
+    const settle = () => {
+      settleUntil = nowSec() + 0.9;
+      wake();
+    };
+
+    readTheme();
     resize();
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(host);
-
-    // 정지(절제) 모드: 흐름·마우스 인터랙션 없이 잔잔한 곡선만 1회 렌더.
-    if (reduce) {
-      return () => ro.disconnect();
+    if (branded && !reduce && !clock.painted) {
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(SEEN_KEY) === '1';
+        sessionStorage.setItem(SEEN_KEY, '1');
+      } catch {
+        // 저장소가 막힌 브라우저 — 매번 펼쳐져도 문제없다
+      }
+      if (!seen && window.scrollY <= 50) {
+        clock.intro = 0;
+      }
     }
+    px.v = px.to = scene.width / 2;
+    draw(); // 페이지를 옮길 때 빈 헤더가 한 장 끼지 않게 첫 장은 바로 그린다
+    wake();
 
-    const onMove = (e: MouseEvent) => {
-      const rect = host.getBoundingClientRect();
-      const inside =
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right &&
-        e.clientY >= rect.top &&
-        e.clientY <= rect.bottom;
-      target.x = (e.clientX - rect.left) / Math.max(1, rect.width);
-      target.inside = inside ? 1 : 0;
-    };
-    const onOut = () => {
-      target.inside = 0;
-    };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    window.addEventListener('mouseout', onOut, { passive: true });
+    const size = new ResizeObserver(settle);
+    size.observe(canvas);
+    const logoImg = host.querySelector('.header-logo img');
+    if (logoImg) size.observe(logoImg);
+    const toolbar = host.querySelector('.header-auth');
+    if (toolbar) size.observe(toolbar);
+    const align = new MutationObserver(settle);
+    align.observe(host, { attributes: true, attributeFilter: ['class'] });
+    const theme = new MutationObserver(() => {
+      readTheme();
+      settle();
+    });
+    theme.observe(root, { attributes: true, attributeFilter: ['data-site-theme', 'data-admin-theme'] });
 
-    let raf = 0;
-    const loop = () => {
-      t += 1;
-      cur.x += (target.x - cur.x) * 0.08; // 마우스 추종(부드럽게)
-      cur.inside += (target.inside - cur.inside) * 0.06; // 진입/이탈 시 서서히 솟고 가라앉음
-      render();
-      raf = window.requestAnimationFrame(loop);
+    const onScroll = () => {
+      const y = window.scrollY;
+      wind.to = Math.max(-1, Math.min(1, wind.to + (y - scrollY) / 110));
+      scrollY = y;
+      wake();
     };
-    const start = () => {
-      if (!raf) raf = window.requestAnimationFrame(loop);
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const base = canvas.getBoundingClientRect();
+      const x = e.clientX - base.x;
+      const y = e.clientY - base.y;
+      const inside = y >= 0 && y <= scene.floor && x >= 0 && x <= base.width && scene.fold < 0.5;
+      if (inside && pull.v < 0.02) px.v = x; // 멀리서 미끄러져 오지 않고 들어온 자리에서 시작한다
+      px.to = x;
+      mouse.y = y;
+      pull.to = inside ? 1 : 0;
+      const L = scene.logo;
+      const onLogo = !!L && inside && x >= L.x && x <= L.x + L.w && y >= L.y && y <= L.y + L.h;
+      if (onLogo && !mouse.onLogo) cast(1);
+      mouse.onLogo = onLogo;
+      if (inside) wake();
     };
-    const stop = () => {
-      if (raf) {
+    const onLeave = () => {
+      pull.to = 0;
+      mouse.onLogo = false;
+    };
+    const onVisibility = () => {
+      if (!document.hidden) {
+        quietSince = nowSec();
+        wake();
+      } else if (raf) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
     };
-    const onVisibility = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', onVisibility);
-    start();
+    if (!reduce) {
+      document.addEventListener('visibilitychange', onVisibility);
+      if (branded) window.addEventListener('scroll', onScroll, { passive: true });
+      if (branded && canHover) {
+        window.addEventListener('pointermove', onMove, { passive: true });
+        root.addEventListener('pointerleave', onLeave);
+      }
+    }
 
     return () => {
-      stop();
-      ro.disconnect();
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseout', onOut);
+      if (raf) cancelAnimationFrame(raf);
+      size.disconnect();
+      align.disconnect();
+      theme.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onMove);
+      root.removeEventListener('pointerleave', onLeave);
     };
   }, []);
 
