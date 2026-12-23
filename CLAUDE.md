@@ -340,7 +340,7 @@ ResizeObserver로 실높이를 재서 문서 루트에 발행한다:
 ## 배경 영상 (섹션 뒤에 까는 루프)
 
 `public/assets/video/`에 mp4 + webm + 포스터 jpg 3종으로 둔다. 현재
-`traditional-sky`(홈 하단 처마 뒤)와 `mission-hansam`(소개 미션)이 있다.
+`sansu-*`(홈 하단 산수)와 `mission-hansam`(소개 미션)이 있다.
 소재는 로컬 리그로 만든다 — 절차는 KBNWorks의 `site-background-video` 스킬.
 
 1. **소스는 검은 바탕에 밝은 형상 한 벌**이고, 테마마다 블렌드가 뒤집힌다.
@@ -360,6 +360,10 @@ ResizeObserver로 실높이를 재서 문서 루트에 발행한다:
 5. `autoplay loop muted playsinline` + `poster`. `muted`·`playsinline`이 없으면
    모바일이 자동재생을 거부한다. webm이 mp4보다 큰 경우가 있으니
    **`<source>` 첫 줄에 둘 중 작은 쪽**이 오게 확인한다.
+6. **`sansu-*`는 1·2의 예외다.** 낮(`day`)은 흰 바탕+`multiply`, 밤(`night`)은 검은
+   바탕+`screen`으로 **따로 그린 두 벌**이다 — 붉은 해와 먹 소나무는 invert로 뒤집으면
+   성립하지 않는다. 세로 화면용(`-tall`)까지 네 벌이고 `SansuLandscape.tsx`가 필요한 한
+   벌만 받는다. 생성 모델이 아니라 코드로 그린다: `scripts/sansu/render.sh`.
 
 ## 관리 콘솔 테마 (라이트 기본 / 다크 전환) — 콘솔 한정
 

@@ -1890,59 +1890,71 @@ html:not([data-site-theme]):not([data-admin-theme]) .mission-sky {
   position: relative;
   padding: 0;
   overflow: hidden;
-  min-height: 750px;
+  /* 넓은 화면에서 산수가 띠처럼 잘리지 않게 폭을 따라 자란다 */
+  min-height: clamp(750px, 46vw, 1100px);
 }
 
-/* 처마 뒤 하늘 — 수묵 루프 영상.
-   소스는 '검은 바탕에 아이보리 먹' 한 벌이고, 테마마다 블렌드가 뒤집힌다:
-   다크는 screen(검정이 투명 → 먹 위로 안개가 떠오름), 라이트는 invert 후
-   multiply(흰 바탕이 투명 → 한지에 먹이 스민다). multiply/screen을 그냥
-   나눠 쓰면 한쪽은 바탕째 날아가므로 invert가 둘을 잇는 고리다.
-   blend·opacity는 래퍼가 소유한다 — 그래야 reduced-motion에서 video를
-   걷어내고 포스터를 깔아도 같은 합성이 그대로 유지된다. */
-.traditional-sky {
+/* 산수(山水) — 안개와 두루미가 움직이는 20초 루프 영상.
+   다른 배경 영상과 달리 **테마마다 따로 그린 두 벌**이다. 낮은 흰 바탕의 먹 그림에
+   붉은 해라 multiply(흰색이 투명), 밤은 검은 바탕의 달빛이라 screen(검정이 투명).
+   한 벌을 invert로 돌려 쓰면 해가 검게 뒤집히고 먹 소나무가 하얗게 뜬다.
+   세로 화면은 가로 그림을 자르면 산이 사라져서 구도를 따로 그렸다(-tall).
+
+   정지 그림은 래퍼의 배경이고 영상은 그 위에 얹힌다. blend·opacity는 래퍼가
+   소유하므로 영상이 없어도(동작 최소화·자동재생 차단) 합성이 같다. */
+.traditional-landscape {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  mix-blend-mode: screen;
-  opacity: 0.55;
+  background: url('/assets/video/sansu-day.jpg') 64% 60% / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+  /* 넓은 화면에서 위가 잘려도 해무리가 뚝 끊기지 않게 앞 구획으로 스러진다 */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 20%);
 }
 
-.traditional-sky-video {
+html[data-site-theme='dark'] .traditional-landscape {
+  background-image: url('/assets/video/sansu-night.jpg');
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+
+.traditional-landscape-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 64% 60%;
   display: block;
+  opacity: 0;
 }
 
-/* grayscale이 invert보다 먼저 와야 한다 — 소스의 따뜻한 아이보리를 그냥
-   뒤집으면 보색인 차가운 청회색이 되어 한지와 충돌한다. 무채색으로 만든 뒤
-   뒤집으면 multiply가 한지색과 곱해 주며 따뜻한 세피아 먹으로 앉는다. */
-html[data-site-theme='light'] .traditional-sky,
-html:not([data-site-theme]):not([data-admin-theme]) .traditional-sky {
-  filter: grayscale(1) invert(1);
-  mix-blend-mode: multiply;
-  opacity: 0.42;
+.traditional-landscape-video.is-playing {
+  opacity: 1;
 }
 
-/* 한지 위에서는 먹을 뒤집지 않는다 — 그대로 곱하면 종이에 스민 그림이 된다 */
-html[data-site-theme='light'] .sansu-image,
-html:not([data-site-theme]):not([data-admin-theme]) .sansu-image {
-  filter: none;
-  mix-blend-mode: multiply;
-  opacity: 0.62;
+/* SansuLandscape.tsx의 TALL_QUERY와 같은 값이어야 한다 */
+@media (max-width: 700px) {
+  .traditional-landscape {
+    background-image: url('/assets/video/sansu-day-tall.jpg');
+    background-position: 50% 100%;
+  }
+
+  html[data-site-theme='dark'] .traditional-landscape {
+    background-image: url('/assets/video/sansu-night-tall.jpg');
+  }
+
+  .traditional-landscape-video {
+    object-position: 50% 100%;
+  }
 }
 
 /* 동작 최소화: 일시정지가 아니라 정지 이미지로 대체한다(이 프로젝트 관례). */
 @media (prefers-reduced-motion: reduce) {
-  .traditional-sky-video {
+  .traditional-landscape-video {
     display: none;
-  }
-
-  .traditional-sky {
-    background: url('/assets/video/traditional-sky.jpg') center / cover no-repeat;
   }
 }
 
@@ -1963,70 +1975,19 @@ html:not([data-site-theme]):not([data-admin-theme]) .sansu-image {
   font-size: 0.76rem;
   letter-spacing: 3.4px;
   text-transform: uppercase;
-  color: rgba(224, 184, 79, 0.82);
+  color: rgb(232, 194, 92); /* 달무리 위 3.6:1 이라 α를 걷고 밝혔다 */
   text-align: center;
   height: 320px;
   margin-bottom: 60px;
   text-shadow: 0 1px 18px rgba(0, 0, 0, 0.56);
 }
 
-/* ── 산수(山水) — 하늘과 이어지는 먹빛 산 ────────────────────────────────
-   화면 아래를 가로지르는 배경이다. 위의 수묵 하늘 영상이 그대로 흘러내려
-   하늘과 산이 한 폭이 된다.
-
-   흰 배경 위 먹 그림이라 블렌드로 배경을 날린다. 알파 PNG를 쓰지 않는 이유:
-   생성 모델이 투명 배경을 만들지 못하고 체커보드를 '그림으로' 그려 넣는다.
-   흰 바탕 + 블렌드가 수묵에는 오히려 정석이고, 하늘도 같은 방식이다.
-   다크는 invert 후 screen(먹이 빛이 된다), 라이트는 그대로 multiply(먹이 스민다).
-
-   **섹션 직속에 둔다.** .traditional-container 안에 두면 그 컨테이너가
-   position:relative + z-index:1로 스태킹 컨텍스트를 만들어 multiply가 갇힌다 —
-   블렌드할 배경이 없으니 흰 바탕이 그대로 남는다. */
-.traditional-sansu {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
+/* 한지 위에서는 밝은 금색이 묻힌다 — 글자용 금색으로 바꾼다 */
+html[data-site-theme='light'] .traditional-vertical-text,
+html:not([data-site-theme]):not([data-admin-theme]) .traditional-vertical-text {
+  color: #674a06; /* theme-exempt: --accent-text는 해무리 위에서 4.3:1 — 한 단 어두운 금 */
+  text-shadow: none;
 }
-
-.traditional-sansu .traditional-sansu-fill {
-  width: 100%;
-}
-
-.sansu-image {
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-  filter: invert(1);
-  mix-blend-mode: screen;
-  opacity: 0.5;
-  /* 산은 떠다니지 않는다. 아주 느리게 커졌다 작아지며 안개가 두꺼워졌다
-     엷어지는 것처럼 보이게만 한다 — 움직임이 아니라 호흡이다. */
-  animation: sansuBreathe 26s ease-in-out infinite;
-  transform-origin: center bottom;
-  will-change: transform;
-}
-
-@keyframes sansuBreathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scale(1.035);
-    opacity: 0.62;
-  }
-}
-
-/* 움직임을 줄이도록 설정한 사용자에게는 멈춘 그림으로 보여 준다 */
-@media (prefers-reduced-motion: reduce) {
-  .sansu-image {
-    animation: none;
-  }
-}
-
 
 /* ========================================
    FOOTER

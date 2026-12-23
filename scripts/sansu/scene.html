@@ -1,0 +1,111 @@
+<!doctype html><canvas id=c></canvas><script type=module>
+const VS=`#version 300 es
+in vec2 p; void main(){gl_Position=vec4(p,0,1);}`;
+const FS=`#version 300 es
+precision highp float; out vec4 o;
+uniform vec2 R; uniform float T, w, dark, tall; // T: 루프 안의 초, w: T/길이
+uniform float LEN; uniform sampler2D ink, body, pine, bird;
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<6;i++){s+=a*n2(p);p=m*p+7.1;a*=.5;}return s;}
+// 흐르면서 이음매 없이 도는 잡음: 같은 흐름의 '지금'과 '한 바퀴 전'을 시간에 따라 바꿔 섞는다
+float flow1(vec2 p,vec2 v,float t){vec2 q=p-v*t;vec2 k=vec2(fbm(q*.9+3.7+t*.012),fbm(q*.9+11.3-t*.010));return fbm(q+1.35*k);}
+float flow(vec2 p,vec2 v){float a=flow1(p,v,T),b=flow1(p,v,T-LEN);float m=.49;return m+((a-m)*(1.-w)+(b-m)*w)/sqrt((1.-w)*(1.-w)+w*w);}
+vec2 U; // 화면 좌표: x는 높이 단위, y는 위 0 → 아래 1
+vec3 paper, inkc; vec3 col;
+void mist(float yc,float hw,float amt,float fr,float sp,float seed){
+  hw*=mix(1.75,1.,dark); // 낮 안개는 종이색이라 먹 위를 지나갈 때만 보인다 — 더 높이 걸친다
+  float y=(U.y-yc+(fbm(vec2(U.x*mix(1.3,3.1,tall)+seed,seed))-.5)*hw*mix(1.6,3.4,tall))/(hw*(.75+.7*n2(vec2(U.x*mix(2.,4.,tall)+seed,seed+3.)))); float b=exp(-y*y*1.3);
+  float n=flow(vec2(U.x*fr,U.y*fr*3.1)+seed,vec2(sp*mix(2.9,2.1,dark),0.));
+  float m=clamp(b*amt*smoothstep(mix(.42,.22,dark),mix(.64,.66,dark),n+mix(.12,.26,dark)*b),0.,1.);
+  vec3 mc=mix(paper, mix(vec3(.33,.275,.205),vec3(.62,.545,.43),smoothstep(.35,.72,n))*mix(.55,1.,b), dark);
+  col=mix(col,mc,m);
+}
+// 멀리 솟은 바위 봉우리 — 겸재 그림의 수직 준법처럼 세로결로 흐른다
+float ridge(float x,float s,float sharp){float h=0.;for(int i=0;i<9;i++){float f=float(i);float c=(h1(vec2(f,s))*1.25-.12)*(R.x/R.y);float ht=.22+.62*h1(vec2(s,f+3.));float wd=(.075+.15*h1(vec2(f+9.,s)))*mix(1.,.62,tall);float d=abs(x-c)/wd;float e=ht*exp(-pow(d,sharp));h=h+e-h*e*1.02;}return h;}
+void peaks(float base,float ht,float s,float dens,vec3 tint){
+  float x=U.x; float r=ridge(x+(fbm(vec2(x*3.,s+8.))-.5)*.10,s,1.75); float sl=clamp((ridge(x+.03,s,1.75)-ridge(x-.03,s,1.75))*2.6,-1.,1.); float rough=(fbm(vec2(x*8.,s))-.5)*.34+(fbm(vec2(x*30.,s+4.))-.5)*.10+(fbm(vec2(x*110.,s+6.))-.5)*.030;
+  float top=base-ht*(r+rough*(.35+r)); float d=U.y-top; if(d<-.01) return;
+  float a=smoothstep(-.0012,.0024,d)*smoothstep(.03,.22,r); float down=clamp(d/(ht*(.45+r*.75)),0.,1.);
+  float u=x+sl*d*.95; float st=fbm(vec2(u*34.+fbm(vec2(x*9.,U.y*9.))*4.,U.y*17.+s)); float st2=fbm(vec2(u*95.,U.y*34.+s));
+  float wash=(1.-down)*(.66+.62*(smoothstep(.34,.72,st)-.35)*(1.-down*.6)+.42*(st2-.5)); wash+=.42*exp(-d*170.)*(.45+1.1*fbm(vec2(x*24.,s+2.)));
+  float ink_=clamp(wash*dens*(.75+.5*fbm(vec2(x*5.,U.y*6.+s))),0.,1.);
+  float solid=a*pow(1.-down,.65);
+  vec3 lightc=mix(col,mix(paper,col,.25),solid*.8); lightc=mix(lightc,tint,ink_*a);
+  vec3 nightc=mix(col,mix(vec3(.115,.10,.082),vec3(.030,.027,.024),clamp(ink_*1.7,0.,1.)),solid*.96);
+  col=mix(lightc,nightc,dark);
+}
+void painted(int ch,vec2 off,float sc,float flip,float gain,vec3 tint,float lit){
+  vec2 q=(U-off)/sc; if(flip>.5) q.x=1568./672.-q.x; vec2 uv=vec2(q.x*672./1568.,q.y); if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return; float lo=max(0.,log2(1344./(sc*R.y))-.35); if(ch==4) uv.x+=.0011*sin(6.28318*3.*w+uv.x*9.)*(1.-uv.y)*3.;
+  float d=ch==4?textureLod(pine,uv,lo).r:textureLod(ink,uv,lo)[ch]; float b=ch==4?d:textureLod(body,uv,lo)[ch];
+  if(ch<4){float e=smoothstep(0.,.05,1.-uv.y); d*=e; b*=e;}
+  vec3 L=mix(col,paper,b*.86*(ch==4?0.:1.)); L=mix(L,tint,clamp(d*gain,0.,1.));
+  float face=(1.-d); vec3 N=ch==4?mix(col,vec3(.012,.011,.010),d*.97):mix(col,mix(vec3(.018,.016,.014),vec3(.30,.262,.205)*lit,pow(face,1.6)),clamp(b*1.25,0.,1.)*.97);
+  col=mix(L,N,dark);
+}
+void main(){
+  vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y); U=f/R.y; float asp=R.x/R.y;
+  paper=vec3(1.); vec3 bg=mix(vec3(1.),vec3(0.),dark); col=bg;
+  // 해와 달
+  vec2 sc=tall>.5?vec2(asp*.70,.215):vec2(asp*.700,.285); float sr=tall>.5?.050:.070; float sd=length(U-sc);
+  float breathe=.5+.5*sin(6.28318*w);
+  float edge=smoothstep(sr+.0016,sr-.0016,sd+ (fbm(U*46.)-.5)*.0022);
+  vec3 sun=mix(vec3(1.),vec3(.80,.235,.165),.80*(.86+.28*(fbm(U*16.+2.)-.5)));
+  vec3 L=mix(bg,sun,edge); L=mix(L,vec3(.95,.62,.45),(1.-edge)*.26*exp(-max(sd-sr,0.)*(15.-2.*breathe)));
+  vec3 moon=vec3(.93,.85,.68)*(.88+.22*(fbm(U*vec2(20.)+5.)-.5)); vec3 N=mix(bg,moon,edge);
+  N+=(1.-edge)*(vec3(.42,.335,.21)*(.36+.05*breathe)*exp(-max(sd-sr,0.)*10.)+vec3(.15,.12,.08)*exp(-sd*2.2));
+  col=mix(L,N,dark);
+  if(tall<.5){
+    mist(.40,.10,mix(.12,.35,dark),1.2,.010,1.);
+    peaks(.600,.30,3.,.24,vec3(.50,.57,.60)); mist(.575,.085,.80,1.6,.012,5.);
+    vec4 b=texture(bird,f/R); 
+    painted(1,vec2(.42,-.215),1.42,1.,.62,vec3(.42,.49,.51),.48); peaks(.655,.19,8.,.36,vec3(.40,.47,.49)); mist(.650,.070,.92,1.9,-.014,9.);
+    col=mix(col,mix(vec3(.15,.14,.13),vec3(.90,.84,.70),dark),b.a);
+    painted(0,vec2(-.10,.19),.93,0.,1.5,vec3(.36,.42,.44),.55); mist(.690,.055,.75,2.0,.016,13.);
+    painted(1,vec2(-.14,.165),.98,0.,1.15,vec3(.25,.30,.30),.60); mist(.800,.060,.92,2.1,-.018,17.);
+    painted(2,vec2(-.02,.135),.99,0.,1.03,vec3(.13,.135,.125),.72); mist(.865,.060,.95,2.2,.022,21.);
+    painted(3,vec2(-.02,.10),1.0,0.,1.03,vec3(.115,.115,.105),.80); 
+    painted(3,vec2(1.03,.34),.78,1.,1.0,vec3(.12,.12,.11),.76); mist(.975,.060,.97,2.3,-.026,25.);
+    painted(4,vec2(-.02,.04),1.0,0.,1.,vec3(.075,.07,.065),1.); 
+    painted(4,vec2(-.03,-.075),1.10,1.,1.,vec3(.07,.065,.06),1.); mist(1.04,.050,.75,2.6,.030,29.);
+  }else{
+    mist(.30,.06,mix(.12,.35,dark),2.,.008,1.);
+    peaks(.470,.18,5.,.28,vec3(.50,.57,.60)); mist(.455,.045,.85,2.6,.010,5.);
+    vec4 b=texture(bird,f/R);
+    painted(1,vec2(-.62,.12),.92,0.,.85,vec3(.38,.45,.47),.50); peaks(.560,.12,12.,.38,vec3(.40,.47,.49)); mist(.545,.040,.92,3.,-.012,9.);
+    col=mix(col,mix(vec3(.15,.14,.13),vec3(.90,.84,.70),dark),b.a);
+    painted(1,vec2(-.27,.37),.52,0.,1.2,vec3(.27,.32,.32),.58); mist(.640,.032,.80,2.8,.013,13.);
+    painted(2,vec2(-.03,.345),.60,0.,1.05,vec3(.15,.155,.145),.72); mist(.708,.034,.92,2.7,-.016,17.);
+    painted(3,vec2(-.40,.335),.68,0.,1.05,vec3(.115,.115,.105),1.05); mist(.835,.050,.90,2.6,.019,21.); mist(.925,.062,.95*mix(.62,1.,dark),2.4,-.015,33.);
+    painted(4,vec2(-.085,.27),.74,0.,1.,vec3(.075,.07,.065),1.); mist(1.01,.045,.85,3.8,-.022,25.);
+  }
+  // 종이에 번진 알갱이. 한 자리에 고정해 압축에도 유리하다
+  float g=(h1(floor(f))-.5)*.012; col+=g*(dark>.5?.8:(1.-col.r)*1.6+.1);
+  // 위쪽은 바탕으로 스러져 앞 구획과 이어진다
+  col=mix(bg,col,smoothstep(0.,.14,U.y));
+  o=vec4(clamp(col,0.,1.),1.);
+}`;
+const c=document.getElementById('c'),q=new URLSearchParams(location.search),W=+q.get('w'),H=+q.get('h'),dark=+q.get('dark'),tall=H>W?1:0,LEN=+(q.get('len')??20);c.width=W;c.height=H;
+const g=c.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x};
+const P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,VS));g.attachShader(P,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));g.useProgram(P);
+g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const L=g.getAttribLocation(P,'p');g.enableVertexAttribArray(L);g.vertexAttribPointer(L,2,g.FLOAT,false,0,0);
+const u=n=>g.getUniformLocation(P,n);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+const tex=async(i,n,src)=>{const b=await createImageBitmap(await(await fetch(src)).blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,b);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);for(const k of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);g.uniform1i(u(n),i)};
+await tex(0,'ink','ink.png');await tex(1,'body','body.png');await tex(2,'pine','pines.png');
+// 두루미 떼 — 목을 뻗고 다리를 뒤로 모은 채 천천히 날갯짓한다
+const bc=new OffscreenCanvas(W,H),b=bc.getContext('2d');g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const k of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.uniform1i(u('bird'),3);
+const FL=[[0,0,1],[-.05,.022,.92],[-.088,.006,.84],[-.115,.044,.88],[-.16,.026,.78],[-.032,-.030,.74]];
+function crane(x,y,s,ph,al){const f=Math.sin(ph),k=f*.75+.18*Math.sin(2*ph);b.save();b.translate(x,y);b.scale(s,s);b.globalAlpha=al;b.fillStyle=b.strokeStyle='#000';b.lineCap='round';
+ b.beginPath();b.moveTo(-9,.6);b.quadraticCurveTo(-1,-2.6,7,-.6);b.quadraticCurveTo(0,2.4,-9,.6);b.fill();
+ b.lineWidth=1.25;b.beginPath();b.moveTo(6,-.6);b.quadraticCurveTo(11,-.4,16,-2.1);b.stroke();b.lineWidth=.7;b.beginPath();b.moveTo(16,-2.1);b.lineTo(19.5,-2.2);b.stroke();
+ b.lineWidth=.65;b.beginPath();b.moveTo(-8,.6);b.lineTo(-18,1.9);b.stroke();
+ for(const [sd,a2] of[[1,1],[-1,.62]]){const ty=-11*k*(sd>0?1:.92),mx=-1.5+sd*1.5;b.globalAlpha=al*a2;b.beginPath();b.moveTo(4,-1);b.quadraticCurveTo(mx+3,ty*.62-3.2,mx-3.5,ty-1.5*Math.abs(k));b.quadraticCurveTo(mx-8,ty*1.28,mx-11.5,ty*1.42+1.6);b.quadraticCurveTo(mx-7,ty*.86+1.5,-5,.7);b.closePath();b.fill()}
+ b.restore()}
+window.draw=t=>{b.clearRect(0,0,W,H);const w=t/LEN,U=H;const A=W/H;const e=Math.min(1,Math.max(0,(w-.04)/.92));const fade=Math.min(1,e*7,(1-e)*6);
+ const x0=tall?-.06:A*.12,x1=tall?A*1.02:A*.86,y0=tall?.470:.53,y1=tall?.325:.285;const hx=x0+(x1-x0)*e,hy=y0+(y1-y0)*(e*.55+.45*e*e)+.008*Math.sin(e*9);
+ FL.forEach(([dx,dy,s],i)=>{const m=tall?.62:1;crane((hx+dx*m)*U,(hy+dy*m+.0035*Math.sin(t*.9+i*1.7))*U,(tall?.00078:.00125)*U*s,t*2*Math.PI*(Math.round(LEN*.62)/LEN)+i*1.05,fade*.86)});
+ g.activeTexture(g.TEXTURE3);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,bc);
+ g.viewport(0,0,W,H);g.uniform2f(u('R'),W,H);g.uniform1f(u('T'),t);g.uniform1f(u('w'),w);g.uniform1f(u('dark'),dark);g.uniform1f(u('tall'),tall);g.uniform1f(u('LEN'),LEN);g.drawArrays(g.TRIANGLES,0,3);};
+window.grab=async(t,type='image/png',q=1)=>{draw(t);const bl=await new Promise(r=>c.toBlob(r,type,q));const a=new Uint8Array(await bl.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(s)};
+window.gpu=()=>{const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'};window.ready=true;
+</script>
