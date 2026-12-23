@@ -1,4 +1,4 @@
-import mysql from 'mysql2/promise';
+import mysql, { type ExecuteValues } from 'mysql2/promise';
 
 // Next.js dev의 HMR은 이 모듈을 반복 재평가한다. globalThis에 캐싱하지 않으면
 // 재평가마다 새 풀이 생겨 커넥션이 누적되고 MySQL "Too many connections"가 발생한다.
@@ -44,13 +44,15 @@ function isTransientError(err: unknown): boolean {
 }
 
 export async function query<T>(sql: string, params?: unknown[]): Promise<T> {
+  // 호출부는 unknown[]로 넘긴다. 못 받는 값은 mysql2가 실행 시점에 거절한다.
+  const values = params as ExecuteValues[] | undefined;
   try {
-    const [rows] = await pool.execute(sql, params);
+    const [rows] = await pool.execute(sql, values);
     return rows as T;
   } catch (err) {
     if (isTransientError(err)) {
       // 끊긴 커넥션 한 번 재시도(다음 호출은 새 커넥션을 받는다)
-      const [rows] = await pool.execute(sql, params);
+      const [rows] = await pool.execute(sql, values);
       return rows as T;
     }
     throw err;

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Next 16.5부터 dev 서버가 저장소에 AGENTS.md를 써 넣는다. 이 프로젝트의 규칙은
+  // CLAUDE.md 한 곳에 있으므로 자동 생성은 둘 다 끈다(아래 agentUpgrade 포함).
+  agentRules: false,
   // nodemailer는 Node 전용 소켓을 쓴다 — 번들러가 건드리지 못하게 외부로 뺀다.
   // heic-decode/libheif-js는 8MB짜리 WASM 번들이라 서버 번들에 넣지 않고 런타임에 require한다.
   serverExternalPackages: ['nodemailer', 'heic-decode', 'libheif-js'],
@@ -13,6 +16,7 @@ const nextConfig: NextConfig = {
     // WSL2에서 Turbopack 디스크 캐시가 반복 손상돼(Persisting/Compaction failed
     // → 멀쩡한 라우트가 404/500) dev 파일시스템 캐시를 끈다. 프로덕션 빌드에는 영향 없음.
     turbopackFileSystemCacheForDev: false,
+    agentUpgrade: false,
   },
   async headers() {
     return [
