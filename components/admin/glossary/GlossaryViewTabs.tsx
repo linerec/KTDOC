@@ -5,7 +5,7 @@
  * 두 목록 페이지 상단에 같은 레벨로 놓여, 클릭으로 뷰를 오간다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useT } from '@/lib/i18n/useT';
 
 interface GlossaryViewTabsProps {

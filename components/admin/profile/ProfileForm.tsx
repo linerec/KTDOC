@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import type { MemberRole } from '@/types/members';
 import { uploadImageFile } from '@/lib/uploadClient';
+import SaveButton from '@/components/common/SaveButton';
 
 interface ProfileFormProps {
   initialName: string;
@@ -269,9 +270,15 @@ export default function ProfileForm({
       )}
 
       <div className="admin-domain-actions">
-        <button type="submit" className="admin-btn admin-btn-primary" disabled={saving || !dirty}>
-          {saving ? t('admin.common.saving', '저장 중...') : t('admin.common.save', '저장')}
-        </button>
+        <SaveButton
+          type="submit"
+          className="admin-btn admin-btn-primary"
+          busy={saving}
+          failed={!!error}
+          disabled={!dirty}
+        >
+          {t('admin.common.save', '저장')}
+        </SaveButton>
       </div>
     </form>
   );

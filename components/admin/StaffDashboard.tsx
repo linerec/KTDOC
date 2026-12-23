@@ -10,7 +10,7 @@
  * 그려지고 하이드레이션 후 사용자 언어(localStorage['lang'])로 바뀐다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import SiteViewLink from '@/components/common/SiteViewLink';
 import PushOptInCard from '@/components/push/PushOptInCard';
 import TodayEventBanner from '@/components/admin/TodayEventBanner';
@@ -172,7 +172,7 @@ export default function StaffDashboard({
       {/* 신청서(질문지)로 들어온 응답 — 옛 /classes 신청과 축이 다르므로 따로 세운다.
           한 줄에 합치면 어느 경로로 온 신청인지 알 수 없어 찾으러 두 곳을 뒤지게 된다. */}
       {hasNewFormResponses && (
-        <section className="admin-callout admin-callout-urgent">
+        <section className="admin-urgent-callout">
           <p>
             {t(
               'admin.home.urgentForms',

@@ -7,7 +7,7 @@
  * 문자열이 필요한 자리의 문구를 useT로 번역하기 때문이다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { EventCategory } from '@/types/gallery';
 import { useT } from '@/lib/i18n/useT';
 import { useLocaleText } from '@/components/common/LocaleText';

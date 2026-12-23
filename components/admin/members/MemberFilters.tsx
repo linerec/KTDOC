@@ -8,7 +8,7 @@
  * 문구를 useT로 번역하기 때문이다 — <T> 조각으로는 닿지 않는 자리다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useT } from '@/lib/i18n/useT';
 import { roleLabel, statusLabel } from '@/lib/i18n/memberLabels';
 import {

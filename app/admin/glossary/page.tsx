@@ -3,7 +3,7 @@
  * 한국 전통무용 용어 목록 및 관리
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import GlossaryFilters from '@/components/admin/glossary/GlossaryFilters';
 import { auth } from '@/auth';

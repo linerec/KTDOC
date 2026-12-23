@@ -115,9 +115,10 @@ async function GalleryContent({
 
 function GalleryLoading() {
   return (
-    <div className="gallery-loading">
-      <div className="gallery-loading-spinner" />
-      <p>Loading...</p>
+    <div className="gallery-events-grid" aria-busy="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div className="classes-loading-card gallery-loading-card" key={i} />
+      ))}
     </div>
   );
 }

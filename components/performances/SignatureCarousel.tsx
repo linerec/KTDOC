@@ -17,7 +17,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import IntlObject from '@/components/common/IntlObject';
 import { useLanguage } from '@/contexts/LanguageContext';

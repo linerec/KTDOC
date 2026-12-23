@@ -17,6 +17,7 @@ import type {
 import { useT } from '@/lib/i18n/useT';
 import YouTubeInput from '@/components/admin/YouTubeInput';
 import LyricsEditor, { type LineRow } from './LyricsEditor';
+import SaveButton from '@/components/common/SaveButton';
 
 interface SongFormProps {
   song?: GlossarySongWithLines | null;
@@ -298,13 +299,9 @@ export default function SongForm({ song, isNew = false }: SongFormProps) {
         >
           {t('admin.common.cancel', '취소')}
         </button>
-        <button type="submit" className="admin-btn admin-btn-primary" disabled={saving}>
-          {saving
-            ? t('admin.common.saving', '저장 중...')
-            : isNew
-              ? t('admin.common.create', '생성')
-              : t('admin.common.save', '저장')}
-        </button>
+        <SaveButton type="submit" className="admin-btn admin-btn-primary" busy={saving} failed={!!error}>
+          {isNew ? t('admin.common.create', '생성') : t('admin.common.save', '저장')}
+        </SaveButton>
       </div>
     </form>
   );

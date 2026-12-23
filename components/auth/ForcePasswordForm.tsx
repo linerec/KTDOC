@@ -58,6 +58,8 @@ export default function ForcePasswordForm() {
         ? await signIn('credentials', { email, password, redirect: false })
         : null;
       if (!result || result.error) {
+        // 라우터 이동이 아니라 문서를 새로 연다 — 옛 토큰을 든 화면 상태를 남기지 않는다.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign('/login');
         return;
       }

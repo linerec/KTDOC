@@ -8,7 +8,7 @@
  * (파라미터가 없으면 서버가 쿠키를 읽어 기본 보기를 정한다).
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useT } from '@/lib/i18n/useT';
 
 export type LibraryView = 'card' | 'list';

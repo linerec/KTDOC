@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { GalleryPhoto } from '@/types/gallery';
 import EventPicker from './EventPicker';
 import { useT } from '@/lib/i18n/useT';
+import SaveButton from '@/components/common/SaveButton';
 
 export interface PhotoDraftInput {
   caption_ko: string;
@@ -19,6 +20,8 @@ export interface PhotoDraftInput {
 interface PhotoDetailDrawerProps {
   photo: GalleryPhoto;
   saving: boolean;
+  /** 마지막 저장이 실패했는가 */
+  saveFailed: boolean;
   deleting: boolean;
   onSave: (photoId: number, input: PhotoDraftInput) => void;
   onDelete: (photo: GalleryPhoto) => void;
@@ -40,6 +43,7 @@ function eventLabelOf(photo: GalleryPhoto): string | null {
 export default function PhotoDetailDrawer({
   photo,
   saving,
+  saveFailed,
   deleting,
   onSave,
   onDelete,
@@ -195,16 +199,14 @@ export default function PhotoDetailDrawer({
         </div>
 
         <footer className="photo-drawer-footer">
-          <button
-            type="button"
+          <SaveButton
             className="admin-btn admin-btn-primary"
             onClick={() => onSave(photo.id, draft)}
-            disabled={saving}
+            busy={saving}
+            failed={saveFailed}
           >
-            {saving
-              ? t('admin.common.saving', '저장 중...')
-              : t('admin.photoDrawer.save', '정리 저장')}
-          </button>
+            {t('admin.photoDrawer.save', '정리 저장')}
+          </SaveButton>
           <Link href={publicHref} className="admin-btn admin-btn-outline" target="_blank">
             {t('admin.photoDrawer.publicView', '공개 화면')}
           </Link>

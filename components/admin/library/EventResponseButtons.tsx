@@ -101,7 +101,9 @@ export default function EventResponseButtons({
     return (
       <button
         type="button"
-        className={`event-response-btn is-${value}${selected ? ' is-selected' : ''}`}
+        className={`event-response-btn is-${value}${selected ? ' is-selected' : ''}${
+          busy === value ? ' is-busy' : ''
+        }`}
         onClick={() => {
           if (!selected) send(value);
         }}

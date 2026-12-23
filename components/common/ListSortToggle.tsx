@@ -11,8 +11,10 @@
  */
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
+import { useOptimistic, useTransition } from 'react';
 import { useT } from '@/lib/i18n/useT';
+import { useNavPending } from '@/lib/nav/pendingNav';
+import { useMovingMark } from '@/lib/useMovingMark';
 import { DEFAULT_LIST_SORT, LIST_SORTS, parseListSort, type ListSort } from '@/lib/listSort';
 
 export default function ListSortToggle() {
@@ -22,7 +24,10 @@ export default function ListSortToggle() {
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
-  const current = parseListSort(searchParams.get('sort'));
+  // 누르는 순간 표시부터 옮긴다 — 목록은 서버를 다녀온 뒤에 바뀐다.
+  const [current, setCurrent] = useOptimistic(parseListSort(searchParams.get('sort')));
+  const markRef = useMovingMark<HTMLDivElement>(current);
+  useNavPending(isPending);
 
   const change = (next: ListSort) => {
     if (next === current) return;
@@ -31,6 +36,7 @@ export default function ListSortToggle() {
     else params.set('sort', next);
     const qs = params.toString();
     startTransition(() => {
+      setCurrent(next);
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     });
   };
@@ -42,10 +48,11 @@ export default function ListSortToggle() {
 
   return (
     <div className={`list-sort-controls${isPending ? ' is-pending' : ''}`}>
-      <div className="list-sort" role="group" aria-label={t('common.sort.label', '정렬')}>
+      <div ref={markRef} className="list-sort" role="group" aria-label={t('common.sort.label', '정렬')}>
         {LIST_SORTS.map((key) => (
           <button
             key={key}
+            data-mark-key={key}
             type="button"
             className={`list-sort-btn${current === key ? ' is-active' : ''}`}
             onClick={() => change(key)}

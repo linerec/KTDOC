@@ -10,7 +10,7 @@
  */
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useRouter } from 'next/navigation';
 import { useT } from '@/lib/i18n/useT';
 import { parseYouTube, YOUTUBE_PARSE_MESSAGES } from '@/lib/youtube/videoUrl';

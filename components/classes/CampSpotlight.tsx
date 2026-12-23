@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 import IntlObject from '@/components/common/IntlObject';

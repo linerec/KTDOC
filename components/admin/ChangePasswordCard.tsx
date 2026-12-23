@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useT } from '@/lib/i18n/useT';
+import SaveButton from '@/components/common/SaveButton';
 
 export default function ChangePasswordCard() {
   const t = useT();
@@ -124,11 +125,16 @@ export default function ChangePasswordCard() {
       )}
 
       <div className="admin-domain-actions">
-        <button type="submit" className="admin-btn admin-btn-primary" disabled={saving}>
-          {saving
-            ? t('admin.password.changing', '변경 중...')
-            : t('admin.password.title', '비밀번호 변경')}
-        </button>
+        <SaveButton
+          type="submit"
+          className="admin-btn admin-btn-primary"
+          busy={saving}
+          failed={!!error}
+          busyLabel={t('admin.password.changing', '변경 중...')}
+          doneLabel={t('admin.password.changedMark', '변경됨 ✓')}
+        >
+          {t('admin.password.title', '비밀번호 변경')}
+        </SaveButton>
       </div>
     </form>
   );

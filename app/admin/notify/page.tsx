@@ -10,7 +10,7 @@
  * 무거운 조인까지 매번 돌았다).
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import { getMembers } from '@/lib/members';

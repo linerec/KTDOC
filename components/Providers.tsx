@@ -6,6 +6,7 @@ import { BuilderProvider } from '@/contexts/BuilderContext';
 import { HeaderSettingsProvider } from '@/contexts/HeaderSettingsContext';
 import { SiteThemeProvider } from '@/contexts/SiteThemeContext';
 import EditModeLinkGuard from '@/components/common/EditModeLinkGuard';
+import NavStroke from '@/components/common/NavStroke';
 import type { HeaderAlign, HeaderLogoVariant, HeaderStatePair } from '@/lib/headerBackground';
 
 interface ProvidersProps {
@@ -27,6 +28,7 @@ export default function Providers({ children, initialLogo, initialAlign }: Provi
           <BuilderProvider>
             <HeaderSettingsProvider initialLogo={initialLogo} initialAlign={initialAlign}>
               <EditModeLinkGuard />
+              <NavStroke />
               {children}
             </HeaderSettingsProvider>
           </BuilderProvider>

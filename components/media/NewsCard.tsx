@@ -8,7 +8,7 @@
  * - 영상: 대표 이미지가 없으면 YouTube 썸네일 폴백 + 재생 아이콘 오버레이
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { NewsPost } from '@/types/news';
 import { formatEventDateIntl } from '@/types/gallery';

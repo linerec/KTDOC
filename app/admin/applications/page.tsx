@@ -3,7 +3,7 @@
  * 신청 현황 — 프로그램별 신청자 확인 및 상태 관리
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import { getApplications, getApplicationCounts, getPrograms } from '@/lib/d1';

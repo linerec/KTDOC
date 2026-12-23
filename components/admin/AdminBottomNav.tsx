@@ -8,10 +8,12 @@
  * 데스크톱에서는 CSS로 숨기고(사이드바 사용), 모바일에서만 노출한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { MenuIcon } from '@/lib/admin/menu-icons';
 import { useT } from '@/lib/i18n/useT';
 import { pickBottomNav } from '@/lib/admin/bottomNav';
+import { usePendingHref } from '@/lib/nav/pendingNav';
+import { useMovingMark } from '@/lib/useMovingMark';
 import type { NavMenu } from '@/types/permissions';
 
 interface AdminBottomNavProps {
@@ -34,18 +36,22 @@ export default function AdminBottomNav({
   const tabs = pickBottomNav(menus, 4);
 
   // 현재 페이지가 직행 탭에 없으면 '더보기'를 활성으로 표시한다.
-  const activeInTabs = tabs.some((tab) => tab.href === activeHref);
-  const moreActive = moreOpen || !activeInTabs;
+  // 누르는 순간에는 가는 중인 메뉴를 기준으로 한다 — 표시가 손가락을 바로 따라온다.
+  const pendingHref = usePendingHref();
+  const marked = menus.some((m) => m.href === pendingHref) ? pendingHref : activeHref;
+  const moreActive = moreOpen || !tabs.some((tab) => tab.href === marked);
+  const ref = useMovingMark<HTMLElement>(moreActive ? 'more' : marked);
 
   return (
-    <nav className="admin-bottomnav" aria-label={t('admin.shell.navAria', '관리자 메뉴')}>
+    <nav ref={ref} className="admin-bottomnav" aria-label={t('admin.shell.navAria', '관리자 메뉴')}>
       {tabs.map((item) => (
         <Link
           key={item.key}
           href={item.href}
           onClick={onNavigate}
+          data-mark-key={item.href}
           className={`admin-bottomnav-item${
-            item.href === activeHref ? ' is-active' : ''
+            item.href === marked && !moreActive ? ' is-active' : ''
           }`}
           aria-current={item.href === activeHref ? 'page' : undefined}
         >
@@ -62,6 +68,7 @@ export default function AdminBottomNav({
         className={`admin-bottomnav-item admin-bottomnav-more${
           moreActive ? ' is-active' : ''
         }`}
+        data-mark-key="more"
         aria-haspopup="dialog"
         aria-expanded={moreOpen}
         onClick={onMore}

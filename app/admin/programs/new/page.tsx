@@ -2,7 +2,7 @@
  * Admin Program Create
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import { getActiveSupplyItems, getActiveSupplySets } from '@/lib/d1';

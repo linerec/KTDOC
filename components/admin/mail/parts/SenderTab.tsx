@@ -12,15 +12,18 @@ import { useState } from 'react';
 import { useT } from '@/lib/i18n/useT';
 import type { PublicMailConfig } from '@/types/mail';
 import type { EffectiveState } from './useMailSettings';
+import SaveButton from '@/components/common/SaveButton';
 
 interface Props {
   config: PublicMailConfig;
   effective: EffectiveState;
   saving: boolean;
+  /** 마지막 저장이 실패했는가 — 저장 버튼이 '저장됨'이라 말하지 않게 한다 */
+  failed: boolean;
   onSave: (patch: Record<string, unknown>, message: string) => Promise<boolean>;
 }
 
-export default function SenderTab({ config, effective, saving, onSave }: Props) {
+export default function SenderTab({ config, effective, saving, failed, onSave }: Props) {
   const t = useT();
   const [from, setFrom] = useState(config.from);
   const [fromName, setFromName] = useState(config.fromName);
@@ -220,16 +223,15 @@ export default function SenderTab({ config, effective, saving, onSave }: Props) 
       </section>
 
       <div className="mail-actions">
-        <button
-          type="button"
+        <SaveButton
           className="admin-btn admin-btn-primary"
           onClick={() => void handleSave()}
-          disabled={saving}
+          busy={saving}
+          failed={failed}
+          busyLabel={t('admin.mail.saving', '저장 중…')}
         >
-          {saving
-            ? t('admin.mail.saving', '저장 중…')
-            : t('admin.mail.save', '저장')}
-        </button>
+          {t('admin.mail.save', '저장')}
+        </SaveButton>
       </div>
     </div>
   );

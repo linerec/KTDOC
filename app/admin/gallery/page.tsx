@@ -3,7 +3,7 @@
  * 공연 목록 및 관리
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { hasMenuAccess, requireMenuAccess } from '@/lib/admin/permissions';
 import { getEvents, getCategories, getYears, adminAllEvents} from '@/lib/d1';

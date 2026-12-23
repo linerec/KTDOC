@@ -151,6 +151,10 @@ export default async function RootLayout({
     // 억제한다(1뎁스 한정)
     <html
       lang="ko"
+      // globals.css의 scroll-behavior: smooth는 같은 화면 안의 앵커용이다. 이 표시가
+      // 없으면 Next 16은 화면 이동에도 그것을 적용해, 새 화면이 앞 화면의 높이에서
+      // 열린 뒤 위로 미끄러져 올라간다(사진 전환도 그 때문에 짝을 못 찾는다).
+      data-scroll-behavior="smooth"
       className={`${notoSerifKr.variable} ${outfit.variable}`}
       suppressHydrationWarning
     >

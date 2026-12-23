@@ -18,9 +18,10 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useLocaleText } from '@/components/common/LocaleText';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useT, type TFunction } from '@/lib/i18n/useT';
+import { usePendingHref } from '@/lib/nav/pendingNav';
 
 export type CalendarItemType = 'performance' | 'school' | 'class';
 
@@ -101,6 +102,20 @@ export default function ScheduleCalendar({
   const pick = useLocaleText();
   const [selected, setSelected] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  // 달이 바뀌면 넘긴 방향을 기억한다 — 격자가 그쪽에서 들어온다(.cal-grid[data-dir]).
+  // 고른 날짜도 함께 푼다: 앞 달의 날짜가 남으면 일정판이 이 달에 없는 날을 비어 보여 준다.
+  const monthIndex = year * 12 + month;
+  const [shown, setShown] = useState({ monthIndex, dir: 0 });
+  if (shown.monthIndex !== monthIndex) {
+    setShown({ monthIndex, dir: Math.sign(monthIndex - shown.monthIndex) });
+    setSelected(null);
+  }
+  const dir = shown.dir > 0 ? 'next' : shown.dir < 0 ? 'prev' : undefined;
+  // 누른 뒤 새 달이 올 때까지, 지금 달이 그 방향으로 살짝 물러나며 기다린다.
+  const pendingHref = usePendingHref();
+  const leaving =
+    pendingHref === nextHref ? 'next' : pendingHref === prevHref ? 'prev' : undefined;
 
   /** 날짜 선택 토글. 좁은 화면에서는 일정판이 접혀 있는 아래쪽이라 필요한 만큼만 스크롤한다. */
   const pickDay = (date: string) => {
@@ -230,7 +245,7 @@ export default function ScheduleCalendar({
         </p>
       </div>
 
-      <div className="cal-grid">
+      <div className="cal-grid" key={monthIndex} data-dir={dir} data-leaving={leaving}>
         <div className="cal-row">
           {Array.from({ length: 7 }, (_, i) => (
             <div

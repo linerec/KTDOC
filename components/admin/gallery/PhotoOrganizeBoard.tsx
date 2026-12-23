@@ -92,6 +92,7 @@ export default function PhotoOrganizeBoard(props: PhotoOrganizeBoardProps) {
         <PhotoDetailDrawer
           photo={board.drawerPhoto}
           saving={board.savingId === board.drawerPhoto.id}
+          saveFailed={!!board.error}
           deleting={board.deletingId === board.drawerPhoto.id}
           onSave={board.savePhoto}
           onDelete={board.deletePhoto}

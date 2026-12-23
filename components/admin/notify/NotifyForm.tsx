@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import type { MemberRole } from '@/types/members';
 import { useT } from '@/lib/i18n/useT';
 import { roleLabel } from '@/lib/i18n/memberLabels';
+import SaveButton from '@/components/common/SaveButton';
 
 export interface MemberOption {
   id: string;
@@ -328,19 +329,19 @@ export default function NotifyForm({ members, programs, subscriberCount }: Notif
       )}
 
       <div className="admin-domain-actions">
-        <button
-          type="button"
+        <SaveButton
           className="admin-btn admin-btn-gold"
           onClick={handleSend}
+          busy={sending}
+          failed={!!error}
+          busyLabel={t('admin.notify.sending', '보내는 중…')}
+          doneLabel={t('admin.common.sentMark', '보냄 ✓')}
           disabled={
-            sending ||
-            (targetType === 'class' && (!pickedProgram || pickedProgram.activeCount === 0))
+            targetType === 'class' && (!pickedProgram || pickedProgram.activeCount === 0)
           }
         >
-          {sending
-            ? t('admin.notify.sending', '보내는 중…')
-            : t('admin.notify.send', '알림 보내기')}
-        </button>
+          {t('admin.notify.send', '알림 보내기')}
+        </SaveButton>
       </div>
     </section>
   );

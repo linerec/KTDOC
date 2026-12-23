@@ -14,7 +14,7 @@
  */
 
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import {
@@ -28,6 +28,7 @@ import { describeDiff } from '@/lib/forms/correction';
 import { APPLICANT_STATUS } from '@/lib/forms/responseLabels';
 import type { CorrectionPayload } from '@/types/forms';
 import type { MemberRole } from '@/types/members';
+import ApplicationSteps from '@/components/forms/ApplicationSteps';
 
 export const metadata: Metadata = {
   title: '내 신청 내역 | KTDOC',
@@ -65,14 +66,16 @@ export default async function MyApplicationsPage() {
 
   return (
     <div className="admin-page">
-      <header className="admin-page-head">
-        <h1>내 신청 내역</h1>
-        <p className="admin-page-lede">
-          {role === 'parent'
-            ? '보호자님과 자녀가 낸 수강 신청입니다.'
-            : '지금까지 내신 수강 신청입니다.'}
-        </p>
-      </header>
+      <div className="admin-header">
+        <div className="admin-header-content">
+          <h1 className="admin-title">내 신청 내역</h1>
+          <p className="admin-subtitle">
+            {role === 'parent'
+              ? '보호자님과 자녀가 낸 수강 신청입니다.'
+              : '지금까지 내신 수강 신청입니다.'}
+          </p>
+        </div>
+      </div>
 
       {rows.length === 0 ? (
         <div className="myapp-empty">
@@ -99,6 +102,8 @@ export default async function MyApplicationsPage() {
                   </div>
                   <span className={`myapp-status is-${r.status}`}>{st.label}</span>
                 </div>
+
+                <ApplicationSteps status={r.status} />
 
                 <p className="myapp-hint">{st.hint}</p>
 

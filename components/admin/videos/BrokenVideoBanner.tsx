@@ -11,7 +11,7 @@
  * 서버 컴포넌트다 — 목록을 그리는 김에 유튜브에 한 번 묻는다(Data API 1회).
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { hasMenuAccess } from '@/lib/admin/permissions';
 import { auditYouTubeVideos } from '@/lib/youtube/audit';

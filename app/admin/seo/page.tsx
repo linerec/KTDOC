@@ -4,7 +4,7 @@
  * <head>의 LocalBusiness 구조화 데이터(JSON-LD)에 동시에 반영된다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';

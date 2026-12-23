@@ -552,7 +552,8 @@
   "admin.members.countsFiltered": "showing {n}",
   "admin.members.testAccounts": "Test accounts",
   "admin.members.testAccountsHint": "Fixed accounts for checking the console as each role. Passwords are shown to administrators only.",
-  "admin.members.testAccountsNote": "Run {cmd} to create the accounts or reset their passwords to the values above.",
+  "admin.members.testAccountsNote": "To create the accounts or reset their passwords, set the TEST_ACCOUNT_PASSWORD environment variable and run {cmd}.",
+  "admin.members.testAccountsNoPassword": "Not set",
   "admin.members.colMember": "Member",
   "admin.members.colRole": "Role",
   "admin.members.colName": "Name",
@@ -2034,5 +2035,13 @@
   "admin.translate.failed": "Translation failed. Please try again.",
   "admin.translate.fieldTitle": "Title",
   "admin.translate.fieldPrep": "Supplies · dress code · notes",
-  "admin.translate.fieldDesc": "Description"
+  "admin.translate.fieldDesc": "Description",
+  "admin.common.sentMark": "Sent ✓",
+  "admin.password.changedMark": "Changed ✓",
+  "admin.common.loading": "Loading...",
+  "admin.myApps.step.received": "Received",
+  "admin.myApps.step.reviewing": "In review",
+  "admin.myApps.step.accepted": "Approved",
+  "admin.myApps.step.enrolled": "Class assigned",
+  "gallery.filter.toggle": "Filter"
 }

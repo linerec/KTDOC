@@ -19,7 +19,7 @@
  */
 
 import { useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 
 /** 같은 탭 안의 다른 공지들에게 "닫혔다"를 알리는 구독자 목록 */
 const listeners = new Set<() => void>();

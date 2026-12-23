@@ -6,7 +6,7 @@
  * 첫 묶음 사진(또는 포스터)을 카드 이미지로 사용하고, 종류에 따라 메타 정보가 달라짐.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { ProgramWithMeta } from '@/types/programs';
 import { PROGRAM_TYPE_LABELS } from '@/types/programs';

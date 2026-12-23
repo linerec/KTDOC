@@ -3,28 +3,32 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useBuilder } from '@/contexts/BuilderContext';
 import { useHeaderSettings } from '@/contexts/HeaderSettingsContext';
 import { useSiteTheme } from '@/contexts/SiteThemeContext';
 import IntlObject from '@/components/common/IntlObject';
+import LinkPending from '@/components/common/LinkPending';
 import SiteThemeToggle from '@/components/common/SiteThemeToggle';
 import HeaderBackgroundEditor from '@/components/HeaderBackgroundEditor';
 import HeaderWaves from '@/components/HeaderWaves';
 import { isAdmin, canEnterAdmin } from '@/lib/isAdmin';
 import { headerLogoAsset } from '@/lib/headerBackground';
+import { usePendingHref } from '@/lib/nav/pendingNav';
+import { useMovingMark } from '@/lib/useMovingMark';
 
 const menuItems = [
-    { keycode: 'header.home', href: '/', hasDropdown: true },
-    { keycode: 'header.about', href: '/about', hasDropdown: true },
-    { keycode: 'header.classes', href: '/classes', hasDropdown: true },
-    { keycode: 'header.performances', href: '/performances', hasDropdown: true },
-    { keycode: 'header.gallery', href: '/gallery', hasDropdown: false },
-    { keycode: 'header.media', href: '/media', hasDropdown: false },
-    { keycode: 'header.timeline', href: '/timeline', hasDropdown: false },
-    { keycode: 'header.students', href: '/students', hasDropdown: false },
-    { keycode: 'header.glossary', href: '/glossary', hasDropdown: false },
+    { keycode: 'header.home', href: '/' },
+    { keycode: 'header.about', href: '/about' },
+    { keycode: 'header.classes', href: '/classes' },
+    { keycode: 'header.performances', href: '/performances' },
+    { keycode: 'header.gallery', href: '/gallery' },
+    { keycode: 'header.media', href: '/media' },
+    { keycode: 'header.timeline', href: '/timeline' },
+    { keycode: 'header.students', href: '/students' },
+    { keycode: 'header.glossary', href: '/glossary' },
 ];
 
 export default function Header() {
@@ -38,6 +42,15 @@ export default function Header() {
     const headerRef = useRef<HTMLElement>(null);
     const authRef = useRef<HTMLDivElement>(null);
     const navRef = useRef<HTMLElement>(null);
+
+    // 지금 서 있는 메뉴에 붓획 하나를 긋는다. 누르면 화면이 뜨기 전에 먼저 옮겨 간다.
+    const pathname = usePathname();
+    const pendingHref = usePendingHref();
+    const currentHref =
+        menuItems.find((m) => (m.href === '/' ? pathname === '/' : pathname === m.href || pathname.startsWith(`${m.href}/`)))
+            ?.href ?? null;
+    const markedHref = menuItems.some((m) => m.href === pendingHref) ? pendingHref : currentHref;
+    const menuRef = useMovingMark<HTMLUListElement>(markedHref);
 
     // 모든 페이지에서 최상단일 때 로고를 크게 노출하고, 스크롤하면 축소
     const isLogoExpanded = !isScrolled;
@@ -254,12 +267,17 @@ export default function Header() {
 
                     {/* Navigation - Below Logo */}
                     <nav id="main-nav" className={isMenuOpen ? 'active' : ''} ref={navRef}>
-                        <ul>
+                        <ul ref={menuRef}>
                             {menuItems.map((item) => (
                                 <li key={item.keycode}>
-                                    <Link href={item.href} onClick={closeMenu}>
+                                    <Link
+                                        href={item.href}
+                                        onClick={closeMenu}
+                                        data-mark-key={item.href}
+                                        aria-current={item.href === currentHref ? 'page' : undefined}
+                                    >
+                                        <LinkPending href={item.href} />
                                         <IntlObject keycode={item.keycode} />
-                                        {item.hasDropdown && <span className="dropdown-arrow">▾</span>}
                                     </Link>
                                 </li>
                             ))}

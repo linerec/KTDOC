@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { EventWithCategory, EventKind } from '@/types/gallery';
 import { formatEventDateIntl, formatEventDateMonthDay } from '@/types/gallery';

@@ -9,6 +9,7 @@ import VideoCard from './VideoCard';
 import { isAdmin } from '@/lib/isAdmin';
 import { useBuilder } from '@/contexts/BuilderContext';
 import type { YouTubeVideo } from '@/lib/youtube';
+import { useMounted } from '@/lib/useMounted';
 
 const FEATURED_KEY = 'hero.featured_video_id';
 
@@ -35,14 +36,13 @@ export default function HeroVideos({ videos, featuredVideoId }: HeroVideosProps)
   const { data: session } = useSession();
   const { isEditMode } = useBuilder();
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [featuredId, setFeaturedId] = useState<string | null>(featuredVideoId);
   const [showPicker, setShowPicker] = useState(false);
   const [selected, setSelected] = useState<string | null>(featuredVideoId);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => setMounted(true), []);
   // 서버에서 내려준 값이 바뀌면(router.refresh 등) 로컬 상태도 동기화
   useEffect(() => setFeaturedId(featuredVideoId), [featuredVideoId]);
 

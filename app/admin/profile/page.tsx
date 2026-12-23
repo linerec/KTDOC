@@ -3,7 +3,7 @@
  * 내 프로필 — 자신의 기본 정보(이름) 변경, 비밀번호 변경, 이 기기의 알림 설정
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { auth } from '@/auth';
 import { isAdmin, isStaff } from '@/lib/isAdmin';

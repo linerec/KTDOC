@@ -8,7 +8,7 @@
  * 지금 보고 있는 것이 무엇인지 흐려진다. 그래서 문구를 종류에 맞춘다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useT } from '@/lib/i18n/useT';
 
 interface GalleryBackLinkProps {

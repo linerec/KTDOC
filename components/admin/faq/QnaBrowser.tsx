@@ -7,7 +7,7 @@
 
 import { useMemo, useState } from 'react';
 import { useT, type TFunction } from '@/lib/i18n/useT';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { FaqItem } from '@/types/faq';
 
 interface QnaBrowserProps {

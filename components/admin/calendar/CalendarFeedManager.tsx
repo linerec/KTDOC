@@ -10,6 +10,7 @@ import T from '@/components/common/T';
 import { useT } from '@/lib/i18n/useT';
 import { useRouter } from 'next/navigation';
 import type { CalendarConfig } from '@/lib/calendar';
+import SaveButton from '@/components/common/SaveButton';
 
 const SETTING_KEY = 'calendar.config';
 
@@ -299,9 +300,9 @@ export default function CalendarFeedManager({
         )}
 
         <div className="admin-domain-actions">
-          <button type="button" className="admin-btn admin-btn-gold" onClick={handleSave} disabled={saving}>
-            {saving ? t('admin.common.saving', '저장 중...') : t('admin.cal.save', '설정 저장')}
-          </button>
+          <SaveButton className="admin-btn admin-btn-gold" onClick={handleSave} busy={saving} failed={!!error}>
+            {t('admin.cal.save', '설정 저장')}
+          </SaveButton>
         </div>
       </section>
     </div>

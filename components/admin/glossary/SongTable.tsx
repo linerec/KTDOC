@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/useT';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useRouter } from 'next/navigation';
 import type { GlossarySong } from '@/types/glossary';
 

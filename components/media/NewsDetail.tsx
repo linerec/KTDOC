@@ -5,7 +5,7 @@
  * 뉴스·미디어 게시물 상세 — 영상은 YouTube 임베드, 언론 보도는 원문 링크 버튼 제공
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { NewsPost } from '@/types/news';
 import { formatEventDateIntl } from '@/types/gallery';

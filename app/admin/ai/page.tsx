@@ -5,7 +5,7 @@
  * 사이트 기능들은 lib/ai의 askAI('용도키', …)로 여기 지정된 모델을 사용한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';

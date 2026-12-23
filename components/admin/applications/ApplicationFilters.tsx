@@ -2,7 +2,7 @@
 
 /** 신청 목록 상단 — 프로그램·상태 필터, 검색, 건수 */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { APPLICATION_STATUSES } from '@/types/programs';
 import { useT } from '@/lib/i18n/useT';
 import { useLocaleText } from '@/components/common/LocaleText';

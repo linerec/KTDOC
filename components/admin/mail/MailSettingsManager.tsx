@@ -87,6 +87,7 @@ export default function MailSettingsManager() {
         <DeliveryTab
           config={mail.config}
           saving={mail.saving}
+          failed={!!mail.error}
           onSave={mail.save}
         />
       )}
@@ -95,11 +96,17 @@ export default function MailSettingsManager() {
           config={mail.config}
           effective={mail.effective}
           saving={mail.saving}
+          failed={!!mail.error}
           onSave={mail.save}
         />
       )}
       {tab === 'events' && (
-        <EventsTab config={mail.config} saving={mail.saving} onSave={mail.save} />
+        <EventsTab
+          config={mail.config}
+          saving={mail.saving}
+          failed={!!mail.error}
+          onSave={mail.save}
+        />
       )}
       {tab === 'log' && (
         <LogTab

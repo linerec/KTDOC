@@ -16,6 +16,7 @@ import type {
 } from '@/types/supplies';
 import type { GlossaryTermWithCategory } from '@/types/glossary';
 import { uploadImageFile } from '@/lib/uploadClient';
+import SaveButton from '@/components/common/SaveButton';
 
 interface SupplyFormProps {
   item?: SupplyItemWithTerm | null;
@@ -279,13 +280,9 @@ export default function SupplyForm({ item, terms, isNew = false }: SupplyFormPro
         >
           {t('admin.common.cancel', '취소')}
         </button>
-        <button type="submit" className="admin-btn admin-btn-primary" disabled={saving || uploading}>
-          {saving
-            ? t('admin.common.saving', '저장 중...')
-            : isNew
-              ? t('admin.common.create', '생성')
-              : t('admin.common.save', '저장')}
-        </button>
+        <SaveButton type="submit" className="admin-btn admin-btn-primary" busy={saving} failed={!!error} disabled={uploading}>
+          {isNew ? t('admin.common.create', '생성') : t('admin.common.save', '저장')}
+        </SaveButton>
       </div>
     </form>
   );

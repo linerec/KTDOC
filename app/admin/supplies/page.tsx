@@ -2,7 +2,7 @@
  * Admin Supplies List (준비물 카탈로그 — 개별 항목 뷰)
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import GlossaryFilters from '@/components/admin/glossary/GlossaryFilters';
 import { auth } from '@/auth';

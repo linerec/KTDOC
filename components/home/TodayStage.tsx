@@ -13,7 +13,7 @@
  * 제목·설명이 로케일에 따라 갈리므로 클라이언트 컴포넌트다(RecentJourneyCard와 같은 이유).
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { EventWithCategory } from '@/types/gallery';
 import { formatEventDateIntl, formatEventTimeRange } from '@/types/gallery';

@@ -8,6 +8,7 @@ import { useBuilder } from '@/contexts/BuilderContext';
 import { isAdmin } from '@/lib/isAdmin';
 import { sanitizeRichText } from '@/lib/html/richText';
 import RichTextEditor from './RichTextEditor';
+import { useMounted } from '@/lib/useMounted';
 
 type ReturnType = 'div' | 'span' | 'p' | 'label' | 'h1' | 'h2' | 'h3';
 
@@ -65,14 +66,10 @@ export default function IntlObject({
   const [localeData, setLocaleData] = useState<LocaleData>({ ko: '', en: '' });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   /** 열었을 때의 원본 — 초안을 남길지, 무엇을 되돌릴지 판단하는 기준 */
   const opened = useRef<LocaleData>({ ko: '', en: '' });
   const [draftAt, setDraftAt] = useState<string | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const canEdit = isLogin !== undefined ? isLogin : isAdmin(session);
   const isEditable = canEdit && isEditMode;

@@ -5,7 +5,7 @@
  * 이전/다음 이벤트 네비게이션
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { EventWithCategory } from '@/types/gallery';
 

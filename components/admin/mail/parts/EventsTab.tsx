@@ -19,10 +19,13 @@ import {
   type MailEventDef,
 } from '@/lib/mail/events';
 import type { MailAudience, MailEventSwitches, PublicMailConfig } from '@/types/mail';
+import SaveButton from '@/components/common/SaveButton';
 
 interface Props {
   config: PublicMailConfig;
   saving: boolean;
+  /** 마지막 저장이 실패했는가 — 저장 버튼이 '저장됨'이라 말하지 않게 한다 */
+  failed: boolean;
   onSave: (patch: Record<string, unknown>, message: string) => Promise<boolean>;
 }
 
@@ -37,7 +40,7 @@ function isOn(
   return def.defaultOn[audience] ?? false;
 }
 
-export default function EventsTab({ config, saving, onSave }: Props) {
+export default function EventsTab({ config, saving, failed, onSave }: Props) {
   const t = useT();
   const [switches, setSwitches] = useState<MailEventSwitches>(config.events);
 
@@ -159,16 +162,15 @@ export default function EventsTab({ config, saving, onSave }: Props) {
         })}
 
         <div className="mail-actions">
-          <button
-            type="button"
+          <SaveButton
             className="admin-btn admin-btn-primary"
             onClick={() => void handleSave()}
-            disabled={saving}
+            busy={saving}
+            failed={failed}
+            busyLabel={t('admin.mail.saving', '저장 중…')}
           >
-            {saving
-              ? t('admin.mail.saving', '저장 중…')
-              : t('admin.mail.save', '저장')}
-          </button>
+            {t('admin.mail.save', '저장')}
+          </SaveButton>
         </div>
       </section>
     </div>

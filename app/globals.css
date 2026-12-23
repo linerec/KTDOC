@@ -127,6 +127,17 @@
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* 움직임의 길이 — 손끝의 답은 짧게, 자리를 옮기는 것은 조금 길게.
+     쓰는 자리와 규칙은 파일 끝 '움직임' 절에 있다. */
+  --dur-press: 90ms;
+  --dur-short: 160ms;
+  --dur-move: 260ms;
+  --dur-stroke: 520ms;
+  /* 로고의 세 붓질. 로고와 같아야 하므로 두 테마에서 같은 색이다. */
+  --brush-red: #e02f32;
+  --brush-gold: #f0941a;
+  --brush-blue: #1b6eb6;
+
   --font-heading: var(--font-noto-serif-kr), serif;
   --font-body: var(--font-outfit), sans-serif;
 
@@ -479,11 +490,6 @@ ul {
 
 #main-nav a:hover {
   opacity: 0.65;
-}
-
-.dropdown-arrow {
-  font-size: 0.6rem;
-  opacity: 0.7;
 }
 
 .mobile-menu-btn {
@@ -3826,18 +3832,20 @@ html:not([data-site-theme]):not([data-admin-theme]) .sansu-image {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgba(var(--ivory-rgb), 0.62);
+  /* 알약의 바탕은 두 테마 모두 먹색이라 글자도 뒤집지 않는다. 테마 토큰을 쓰던
+     시절에는 라이트에서 먹 위의 먹이 되어 KO/EN이 보이지 않았다. */
+  color: color-mix(in srgb, var(--on-media) 78%, transparent);
 }
 
 .mobile-language-switcher .lang-btn:hover {
   border: 0;
-  color: var(--warm-ivory);
+  color: var(--on-media);
 }
 
 .mobile-language-switcher .lang-btn.active {
   border: 0;
-  background: var(--warm-ivory);
-  color: #090705;
+  background: var(--on-media);
+  color: var(--on-accent);
 }
 
 /* ========================================
@@ -14066,6 +14074,16 @@ html[data-admin-theme='light'] .cal-tag.is-draft {
     /* 상단 오프셋은 표준 토큰(모바일 실측 폴백 포함)이 담당 — 하단만 조정 */
     padding-bottom: 48px;
   }
+  /* 휴대폰에서는 글이 사진 전체를 덮는다. 데스크톱의 스크림은 가운데가 옅어서
+     제목이 얼굴 위에 그대로 얹혔다 — 글이 놓이는 구간 전체를 눌러 준다. */
+  .camp-spotlight-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(9, 7, 5, 0.5) 0%,
+      rgba(9, 7, 5, 0.62) 30%,
+      rgba(9, 7, 5, 0.86) 100%
+    );
+  }
   .camp-spotlight-facts {
     gap: 14px 28px;
   }
@@ -16127,7 +16145,7 @@ html[data-admin-theme='light'] .cal-tag.is-draft {
 .cal-sub-btn--primary {
   background: linear-gradient(135deg, var(--deep-red), var(--secondary-color));
   border-color: transparent;
-  color: var(--warm-ivory);
+  color: var(--on-media); /* 붉은 바탕은 두 테마에서 같다 — 글자도 같아야 한다 */
   box-shadow: 0 12px 30px rgba(143, 33, 29, 0.3);
 }
 .cal-sub-btn--primary:hover {
@@ -16155,8 +16173,8 @@ html[data-admin-theme='light'] .cal-tag.is-draft {
   white-space: nowrap;
   padding: 12px 16px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--fg-rgb), 0.05);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.88rem;
   color: var(--warm-ivory);
@@ -16185,9 +16203,9 @@ html[data-admin-theme='light'] .cal-tag.is-draft {
   margin-bottom: 26px;
 }
 .cal-sub-guide {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--fg-rgb), 0.03);
   overflow: hidden;
 }
 .cal-sub-guide > summary {
@@ -16239,6 +16257,10 @@ html[data-admin-theme='light'] .cal-tag.is-draft {
 @media (max-width: 560px) {
   .cal-sub-actions {
     flex-direction: column;
+  }
+  /* 세로로 쌓이면 flex-basis 240px가 높이가 되어 카드가 텅 비어 길어진다 */
+  .cal-sub-btn {
+    flex: 0 0 auto;
   }
   .cal-sub-copy {
     flex: 1 1 auto;
@@ -19853,6 +19875,9 @@ html[data-admin-theme='light'] .admin-sheet {
   height: 100%;
   pointer-events: none;
   z-index: 0;
+  /* 선이 '관리 콘솔' 글자를 긋고 지나가 취소선처럼 보였다. 글자가 있는 왼쪽에서는
+     물러나고 오른쪽 여백에서만 흐르게 한다. */
+  mask-image: linear-gradient(90deg, transparent 42%, #000 72%);
 }
 
 .admin-sidebar-wordmark {
@@ -25292,3 +25317,589 @@ html[data-admin-theme='light'] .va-fix {
 }
 
 /* 'Featured' 배지는 우상단이라 자리가 겹치지 않는다(gallery-event-card-featured). */
+
+/* ============================================================
+   움직임 — 장식이 아니라 대답이다
+   ------------------------------------------------------------
+   누르면 바로 반응하고, 어디로 갔는지 보여 주고, 끝나면 끝났다고 말한다.
+   그 셋이 아닌 움직임은 여기 넣지 않는다(반복 장식·숫자 세기·늦게 뜨는 글).
+
+   규칙
+   1. 시간은 :root의 --dur-* 네 토큰만 쓴다. 손끝의 답은 짧게, 자리를 옮기는 것은 조금 길게.
+   2. transform·opacity만 움직인다. 높이·폭을 움직이면 휴대폰에서 끊긴다.
+   3. 움직임이 없어도 같은 정보가 남아야 한다 — 맨 끝의 reduced-motion이 전부 끈다.
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 여는 중: 맨 위의 붓획 ─────────────────────────────────────── */
+.nav-stroke {
+  position: fixed;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  z-index: calc(var(--z-modal) + 10);
+  height: 4px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--brush-red), var(--brush-gold) 52%, var(--brush-blue));
+  /* 붓이 들어가고 빠지는 두께 */
+  clip-path: polygon(0 40%, 2% 12%, 38% 0, 90% 24%, 100% 50%, 91% 78%, 42% 100%, 3% 86%, 0 62%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+}
+.nav-stroke[data-phase='run'] {
+  transform: scaleX(0.78);
+  opacity: 1;
+  transition:
+    transform 2.4s var(--ease-out-expo) 0.12s,
+    opacity var(--dur-press) linear 0.12s;
+}
+.nav-stroke[data-phase='done'] {
+  transform: scaleX(1);
+  opacity: 0;
+  transition:
+    transform var(--dur-short) var(--ease-out-quart),
+    opacity var(--dur-short) linear 0.18s;
+}
+
+/* ── 고른 자리: 표시 하나가 옮겨 간다(useMovingMark) ─────────────── */
+.admin-nav,
+.admin-bottomnav,
+.list-sort,
+#main-nav ul {
+  --mark-x: 0px;
+  --mark-y: 0px;
+  --mark-w: 0px;
+  --mark-h: 0px;
+}
+.admin-nav,
+.list-sort,
+#main-nav ul {
+  position: relative;
+}
+.admin-nav[data-mark]::before,
+.admin-bottomnav[data-mark]::before,
+.list-sort[data-mark]::before,
+#main-nav ul[data-mark]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.admin-nav[data-mark='moving']::before,
+.admin-bottomnav[data-mark='moving']::before,
+.list-sort[data-mark='moving']::before,
+#main-nav ul[data-mark='moving']::before {
+  transition:
+    transform var(--dur-move) var(--ease-out-quart),
+    width var(--dur-move) var(--ease-out-quart),
+    height var(--dur-move) var(--ease-out-quart);
+}
+
+.admin-nav[data-mark]::before {
+  width: var(--mark-w);
+  height: var(--mark-h);
+  transform: translate(var(--mark-x), var(--mark-y));
+  border-radius: 8px;
+  background: rgba(var(--accent-gold-rgb), 0.14);
+}
+.admin-nav[data-mark] .admin-nav-link.is-active {
+  background: transparent;
+}
+.admin-nav-link {
+  position: relative;
+}
+
+.admin-bottomnav[data-mark]::before {
+  width: 26px;
+  height: 3px;
+  transform: translateX(calc(var(--mark-x) + var(--mark-w) / 2 - 13px));
+  border-radius: 0 0 3px 3px;
+  background: var(--accent-text);
+}
+
+.list-sort[data-mark]::before {
+  width: var(--mark-w);
+  height: var(--mark-h);
+  /* 테두리 안쪽을 기준으로 앉으므로 테두리 1px을 뺀다 */
+  transform: translate(calc(var(--mark-x) - 1px), calc(var(--mark-y) - 1px));
+  border-radius: 999px;
+  background: var(--soft-gold);
+}
+.list-sort[data-mark] .list-sort-btn {
+  position: relative;
+}
+.list-sort[data-mark] .list-sort-btn.is-active {
+  background: transparent;
+}
+
+#main-nav ul[data-mark]::before {
+  width: var(--mark-w);
+  height: 3px;
+  transform: translate(var(--mark-x), calc(var(--mark-y) + var(--mark-h) + 3px));
+  background: var(--soft-gold);
+  clip-path: polygon(0 45%, 4% 15%, 45% 0, 92% 30%, 100% 55%, 90% 80%, 40% 100%, 3% 82%);
+}
+/* 서랍 메뉴는 세로 목록이라 선 대신 글자색으로 지금 자리를 말한다 */
+@media (max-width: 1100px) {
+  #main-nav ul[data-mark]::before {
+    display: none;
+  }
+  #main-nav a[aria-current='page'],
+  #main-header.scrolled #main-nav a[aria-current='page'] {
+    color: var(--accent-text);
+  }
+}
+
+/* ── 누름 ─────────────────────────────────────────────────────── */
+.admin-btn:active:not(:disabled),
+.cal-nav-btn:active,
+.cal-today-btn:active,
+.event-response-btn:active:not(:disabled),
+.library-checkin-btn:active:not(:disabled),
+.gallery-filter-toggle:active,
+.gallery-year-link:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}
+.admin-bottomnav-icon {
+  transition: transform var(--dur-short) var(--ease-out-quart);
+}
+.admin-bottomnav-item:active .admin-bottomnav-icon {
+  transform: scale(0.88);
+}
+
+/* ── 저장: 버튼이 그 자리에서 답한다(SaveButton) ─────────────────── */
+.save-btn {
+  position: relative;
+  overflow: hidden;
+}
+.save-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.save-btn[data-state='busy']::before {
+  opacity: 0.2;
+  transform: scaleX(0.82);
+  transition: transform 2.4s var(--ease-out-expo);
+}
+.save-btn[data-state='done']::before {
+  opacity: 0;
+  transform: scaleX(1);
+  transition:
+    transform var(--dur-short) var(--ease-out-quart),
+    opacity var(--dur-move) linear var(--dur-short);
+}
+.save-btn[data-state='done']:disabled,
+.save-btn[data-state='busy']:disabled {
+  opacity: 1;
+}
+.save-btn-stack {
+  display: grid;
+  justify-items: center;
+}
+.save-btn-label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition:
+    opacity var(--dur-short) linear,
+    transform var(--dur-move) var(--ease-out-quart);
+}
+.save-btn-label[aria-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(5px);
+  transition: none;
+}
+
+/* ── 참여·불참: 고른 쪽이 채워진다. 다 차면 답이 들어간 것이다 ────── */
+.event-response-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.event-response-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-move) var(--ease-out-quart);
+}
+.event-response-btn.is-going::before {
+  background: rgba(var(--accent-gold-rgb), 0.3);
+}
+.event-response-btn.is-declined::before {
+  background: rgba(var(--fg-rgb), 0.14);
+}
+.event-response-btn.is-busy::before {
+  transform: scaleX(0.7);
+  transition: transform 1.4s var(--ease-out-expo);
+}
+.event-response-btn.is-busy:disabled {
+  opacity: 1;
+}
+.event-response-btn.is-selected,
+.event-response-btn.is-going.is-selected,
+.event-response-btn.is-declined.is-selected {
+  background: transparent;
+}
+.event-response-btn.is-going.is-selected::before {
+  background: var(--accent-color);
+}
+.event-response-btn.is-selected::before {
+  transform: scaleX(1);
+}
+
+/* ── 달력: 넘긴 쪽에서 들어온다 ─────────────────────────────────── */
+.cal-app {
+  overflow-x: clip;
+}
+.cal-grid {
+  transition:
+    transform var(--dur-move) var(--ease-out-quart),
+    opacity var(--dur-short) linear;
+}
+.cal-grid[data-leaving] {
+  opacity: 0.55;
+}
+.cal-grid[data-leaving='next'] {
+  transform: translateX(-10px);
+}
+.cal-grid[data-leaving='prev'] {
+  transform: translateX(10px);
+}
+.cal-grid[data-dir='next'] {
+  --cal-from: 28px;
+  animation: cal-arrive var(--dur-move) var(--ease-out-quart);
+}
+.cal-grid[data-dir='prev'] {
+  --cal-from: -28px;
+  animation: cal-arrive var(--dur-move) var(--ease-out-quart);
+}
+@keyframes cal-arrive {
+  from {
+    transform: translateX(var(--cal-from));
+    opacity: 0.45;
+  }
+}
+
+/* ── 신청 단계 ─────────────────────────────────────────────────── */
+.myapp-steps {
+  --steps-done: 0;
+  --step-color: var(--accent-color);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.myapp-steps::before,
+.myapp-steps::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  border-radius: 2px;
+}
+.myapp-steps::before {
+  background: rgba(var(--fg-rgb), 0.14);
+}
+.myapp-steps::after {
+  background: var(--step-color);
+  transform: scaleX(var(--steps-done));
+  transform-origin: left center;
+  animation: steps-draw var(--dur-stroke) var(--ease-out-quart);
+}
+@keyframes steps-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.myapp-steps li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+.myapp-step-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--fg-rgb), 0.22);
+  background: var(--surface-2);
+  color: var(--on-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.myapp-steps li[data-state='done'] .myapp-step-dot {
+  border-color: var(--step-color);
+  background: var(--step-color);
+}
+.myapp-steps li[data-state='now'] .myapp-step-dot {
+  border-color: var(--step-color);
+  box-shadow: inset 0 0 0 4px var(--surface-2), inset 0 0 0 11px var(--step-color);
+}
+.myapp-steps.is-attention li[data-state='now'] {
+  --step-color: var(--secondary-color);
+}
+.myapp-step-label {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.myapp-steps li[data-state='now'] .myapp-step-label {
+  color: var(--text-color);
+  font-weight: 700;
+}
+.myapp-steps li[data-state='done'] .myapp-step-label {
+  color: var(--text-color);
+}
+
+/* ── 다음 화면의 윤곽(AdminSkeleton) ─────────────────────────────── */
+.admin-skeleton {
+  /* 금방 뜨는 화면에서는 보이지 않게 — 번쩍이는 윤곽은 없느니만 못하다 */
+  animation: sk-in var(--dur-short) linear 0.08s both;
+}
+@keyframes sk-in {
+  from {
+    opacity: 0;
+  }
+}
+.sk {
+  border-radius: 8px;
+  background: rgba(var(--fg-rgb), 0.07);
+}
+/* 휴대폰에서 머리글이 세로로 쌓이면 폭이 내용만큼 줄어 자리가 사라진다 */
+.admin-skeleton .admin-header-content {
+  width: 100%;
+}
+.sk-title {
+  width: min(220px, 55%);
+  height: 34px;
+  margin-bottom: 14px;
+}
+.sk-line {
+  width: min(420px, 85%);
+  height: 14px;
+}
+.sk-body {
+  display: grid;
+  gap: 12px;
+}
+.sk-body.is-detail .sk {
+  height: 76px;
+}
+.sk-body.is-detail .sk:first-child {
+  height: clamp(200px, 38vw, 360px);
+}
+.sk-body.is-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 18px;
+}
+.sk-body.is-cards .sk {
+  height: 250px;
+}
+.sk-body.is-calendar {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.sk-body.is-calendar .sk {
+  height: clamp(52px, 9vw, 104px);
+}
+.gallery-loading-card {
+  aspect-ratio: 4 / 3;
+}
+
+/* ── 창·시트: 어디서 왔는지만 짧게 ───────────────────────────────── */
+.modal-scrim,
+.photo-modal-scrim {
+  animation: veil-in var(--dur-short) linear;
+}
+.modal-shell,
+.photo-modal {
+  animation: shell-in var(--dur-move) var(--ease-out-quart);
+}
+.modal-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+  background: rgba(18, 14, 10, 0.62); /* theme-exempt: .modal-scrim과 같은 어둠 */
+  pointer-events: none;
+  animation: veil-out var(--dur-short) linear both;
+}
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes veil-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes shell-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ── 갤러리 필터: 휴대폰에서는 버튼 하나 ──────────────────────────── */
+.gallery-filter-toggle {
+  display: none;
+}
+@media (max-width: 768px) {
+  .gallery-filter {
+    margin-bottom: 24px;
+    padding: 0 0 16px;
+  }
+  .gallery-filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid rgba(var(--fg-rgb), 0.24);
+    border-radius: 8px;
+    background: rgba(var(--fg-rgb), 0.05);
+    color: var(--text-color);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform var(--dur-short) var(--ease-out-quart);
+  }
+  .gallery-filter-toggle-name {
+    font-weight: 600;
+  }
+  .gallery-filter-toggle-now {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--accent-text);
+  }
+  .gallery-filter-toggle svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    transition: transform var(--dur-move) var(--ease-out-quart);
+  }
+  .gallery-filter[data-open] .gallery-filter-toggle svg {
+    transform: rotate(180deg);
+  }
+  .gallery-filter-body {
+    display: none;
+  }
+  .gallery-filter[data-open] .gallery-filter-body {
+    display: block;
+    padding-top: 18px;
+    animation: shell-in var(--dur-move) var(--ease-out-quart);
+  }
+}
+
+/* ── 누른 사진이 상세로 커진다(React ViewTransition) ────────────────
+   지원하지 않는 브라우저에서는 그냥 열린다. */
+#main-header {
+  view-transition-name: site-header;
+}
+::view-transition {
+  pointer-events: none; /* 움직이는 동안에도 누를 수 있어야 한다 */
+}
+::view-transition-group(site-header) {
+  z-index: 10;
+  animation: none;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(.photo-morph) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-out-quart);
+  overflow: clip;
+}
+::view-transition-old(.photo-morph),
+::view-transition-new(.photo-morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── 동작 최소화: 전부 끈다. 정보는 이미 정지 상태에 들어 있다 ─────── */
+@media (prefers-reduced-motion: reduce) {
+  .nav-stroke,
+  .admin-nav::before,
+  .admin-bottomnav::before,
+  .admin-bottomnav-icon,
+  .list-sort::before,
+  #main-nav ul::before,
+  .save-btn::before,
+  .save-btn-label,
+  .event-response-btn::before,
+  .cal-grid,
+  .myapp-steps::after,
+  .admin-skeleton,
+  .modal-scrim,
+  .modal-shell,
+  .modal-veil,
+  .photo-modal-scrim,
+  .photo-modal,
+  .gallery-filter-toggle,
+  .gallery-filter-toggle svg,
+  .gallery-filter[data-open] .gallery-filter-body {
+    animation: none !important;
+    transition: none !important;
+  }
+  .modal-veil {
+    display: none;
+  }
+  .cal-grid[data-leaving],
+  .admin-btn:active,
+  .cal-nav-btn:active,
+  .cal-today-btn:active,
+  .event-response-btn:active,
+  .library-checkin-btn:active,
+  .gallery-filter-toggle:active,
+  .gallery-year-link:active {
+    transform: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

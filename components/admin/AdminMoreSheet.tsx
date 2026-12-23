@@ -10,7 +10,7 @@
  */
 
 import { useEffect } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { signOut } from 'next-auth/react';
 import { useT } from '@/lib/i18n/useT';
 import AdminNavLinks from '@/components/admin/AdminNavLinks';
@@ -88,14 +88,14 @@ export default function AdminMoreSheet({
           </button>
         </div>
 
-        <nav className="admin-nav admin-sheet-nav" aria-label={t('admin.shell.navAria', '관리자 메뉴')}>
-          <AdminNavLinks
-            menus={menus}
-            activeHref={activeHref}
-            showStaffMarks={showStaffMarks}
-            onNavigate={onClose}
-          />
-        </nav>
+        <AdminNavLinks
+          className="admin-nav admin-sheet-nav"
+          ariaLabel={t('admin.shell.navAria', '관리자 메뉴')}
+          menus={menus}
+          activeHref={activeHref}
+          showStaffMarks={showStaffMarks}
+          onNavigate={onClose}
+        />
 
         <div className="admin-sheet-foot">
           <SiteViewLink

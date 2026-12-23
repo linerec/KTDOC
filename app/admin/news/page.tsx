@@ -3,7 +3,7 @@
  * 뉴스·미디어 게시물 목록 및 관리
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import NewsFilters from '@/components/admin/news/NewsFilters';
 import QuickVideoPaste from '@/components/admin/news/QuickVideoPaste';

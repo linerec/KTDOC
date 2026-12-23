@@ -4,7 +4,7 @@
  * 어떤 역할이 어떤 메뉴를 볼/접근할 수 있는지 여기서 한눈에 설정한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { auth } from '@/auth';
 import {

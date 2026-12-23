@@ -6,7 +6,7 @@
 import { notFound } from 'next/navigation';
 import T from '@/components/common/T';
 import LocaleText from '@/components/common/LocaleText';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import { getEventById, getCategories, getActiveSupplyItems, getEventSupplies, getActiveSupplySets, getEventSupplySets } from '@/lib/d1';

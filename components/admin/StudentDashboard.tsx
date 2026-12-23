@@ -12,7 +12,7 @@
  * 그려지고 하이드레이션 후 사용자 언어(localStorage['lang'])로 바뀐다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import SiteViewLink from '@/components/common/SiteViewLink';
 import AddToHomeCard from '@/components/admin/AddToHomeCard';
 import PushOptInCard from '@/components/push/PushOptInCard';

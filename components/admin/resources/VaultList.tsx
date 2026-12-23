@@ -18,7 +18,7 @@
 
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import ShareQrCard from '@/components/share/ShareQrCard';
 import { useT } from '@/lib/i18n/useT';
 import { generatePasscode, isValidPasscode } from '@/lib/resources/passcodeFormat';

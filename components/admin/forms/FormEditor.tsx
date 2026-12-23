@@ -12,7 +12,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useRouter } from 'next/navigation';
 import ShareQrCard from '@/components/share/ShareQrCard';
 import { useT } from '@/lib/i18n/useT';

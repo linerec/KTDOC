@@ -5,6 +5,7 @@
 
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
+import { ViewTransition } from 'react';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 import {
@@ -119,6 +120,8 @@ export default async function EventDetailPage({ params }: PageProps) {
   // 히어로 배경은 '분위기'를 맡으므로 가로 사진을 우선한다. 포스터(대개 세로 전단)를
   // cover로 깔면 글자가 잘려 정보가 사라지므로, 포스터는 사이드바에서 통째로 보여 준다.
   const heroImage = event.thumbnail_url || event.images[0]?.image_url || event.poster_url;
+  // 목록 카드가 고르는 그림(EventCard의 우선순위). 상세와 다르면 사진 전환을 하지 않는다.
+  const cardImage = event.thumbnail_url || event.poster_url || event.images[0]?.image_url;
   const hasLocationSection =
     event.location ||
     event.location_address ||
@@ -127,38 +130,45 @@ export default async function EventDetailPage({ params }: PageProps) {
 
   return (
     <main className="event-detail">
-      <section className="event-detail-hero">
-        {heroImage && (
-          <div className="event-detail-hero-bg" aria-hidden="true">
-            <Image
-              src={heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="event-detail-hero-img"
-            />
+      {/* 목록에서 누른 사진과 같은 그림일 때만 이어 준다(EventCard·PerformanceCard와 같은 이름) */}
+      <ViewTransition
+        name={heroImage === cardImage ? `event-photo-${event.id}` : undefined}
+        share="photo-morph"
+        default="none"
+      >
+        <section className="event-detail-hero">
+          {heroImage && (
+            <div className="event-detail-hero-bg" aria-hidden="true">
+              <Image
+                src={heroImage}
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="event-detail-hero-img"
+              />
+            </div>
+          )}
+          <div className="event-detail-hero-overlay" aria-hidden="true" />
+          <div className="container event-detail-hero-inner">
+            <div className="event-detail-eyebrow">
+              <GalleryBackLink kind={event.kind} className="event-detail-back" />
+              <span className="event-detail-year">{event.year}</span>
+              {event.kind === 'school' && <span className="event-detail-kind">학내 행사</span>}
+              {event.category && (
+                <span className="event-detail-category">{event.category.name_ko}</span>
+              )}
+            </div>
+            <h1 className="event-detail-title">{event.title_ko}</h1>
+            {event.title_en && <p className="event-detail-title-en">{event.title_en}</p>}
+            <p className="event-detail-when">
+              {formattedDate}
+              {formattedTime && <span className="event-detail-time">{formattedTime}</span>}
+              {event.location && <span className="event-detail-venue">{event.location}</span>}
+            </p>
           </div>
-        )}
-        <div className="event-detail-hero-overlay" aria-hidden="true" />
-        <div className="container event-detail-hero-inner">
-          <div className="event-detail-eyebrow">
-            <GalleryBackLink kind={event.kind} className="event-detail-back" />
-            <span className="event-detail-year">{event.year}</span>
-            {event.kind === 'school' && <span className="event-detail-kind">학내 행사</span>}
-            {event.category && (
-              <span className="event-detail-category">{event.category.name_ko}</span>
-            )}
-          </div>
-          <h1 className="event-detail-title">{event.title_ko}</h1>
-          {event.title_en && <p className="event-detail-title-en">{event.title_en}</p>}
-          <p className="event-detail-when">
-            {formattedDate}
-            {formattedTime && <span className="event-detail-time">{formattedTime}</span>}
-            {event.location && <span className="event-detail-venue">{event.location}</span>}
-          </p>
-        </div>
-      </section>
+        </section>
+      </ViewTransition>
 
       <section className="event-detail-body">
         <div className="container event-detail-grid">

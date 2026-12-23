@@ -7,7 +7,7 @@
  * 그 공연의 사진 몇 장을 띠로 미리 보여준다("내가 참여한 공연"이라는 느낌을 준다).
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { CheckedInEvent, EventImage } from '@/types/gallery';
 import { formatTimestampDate } from '@/lib/i18n/formatDate';
 import { useT } from '@/lib/i18n/useT';

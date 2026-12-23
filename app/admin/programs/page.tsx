@@ -3,7 +3,7 @@
  * 수업·프로그램·캠프 목록 및 관리
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { hasMenuAccess, requireMenuAccess } from '@/lib/admin/permissions';
 import { getPrograms } from '@/lib/d1';

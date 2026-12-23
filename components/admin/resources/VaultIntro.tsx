@@ -12,7 +12,7 @@
  * 번호를 확인하러 온 사람의 눈이 목록에 닿기까지 한 걸음이면 끝나야 한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { FigHandOff, FigOpen, FigUpload } from './VaultGuideFigures';
 

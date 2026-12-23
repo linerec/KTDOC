@@ -2,7 +2,7 @@
 
 /** 뉴스·미디어 목록 상단 — 분류·공개상태 필터, 검색, 건수 */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { NEWS_CATEGORIES, NEWS_CATEGORY_LABELS } from '@/types/news';
 import { useT } from '@/lib/i18n/useT';
 

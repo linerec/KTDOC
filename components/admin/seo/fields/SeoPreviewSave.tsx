@@ -11,6 +11,7 @@ import type { SeoBusinessInfo } from '@/lib/seoBusiness';
 import { formatAddressLine, hasFullAddress } from '@/lib/seoBusiness';
 import { useT } from '@/lib/i18n/useT';
 import T from '@/components/common/T';
+import SaveButton from '@/components/common/SaveButton';
 
 interface SeoPreviewSaveProps {
   draft: SeoBusinessInfo;
@@ -73,9 +74,9 @@ export default function SeoPreviewSave({
       )}
 
       <div className="admin-domain-actions">
-        <button type="button" className="admin-btn admin-btn-gold" onClick={onSave} disabled={saving}>
-          {saving ? t('admin.common.saving', '저장 중...') : t('admin.seo.save', '사이트 정보 저장')}
-        </button>
+        <SaveButton className="admin-btn admin-btn-gold" onClick={onSave} busy={saving} failed={!!error}>
+          {t('admin.seo.save', '사이트 정보 저장')}
+        </SaveButton>
       </div>
     </section>
   );

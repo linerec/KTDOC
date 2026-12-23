@@ -2,7 +2,7 @@
 
 /** 둘러보기 상단 — 연도·카테고리·검색 필터, 바로가기, 보기 전환, 건수 */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { EventCategory } from '@/types/gallery';
 import { useT } from '@/lib/i18n/useT';
 import { useLocaleText } from '@/components/common/LocaleText';

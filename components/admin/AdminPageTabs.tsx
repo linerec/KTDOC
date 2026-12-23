@@ -9,7 +9,7 @@
  * 클라이언트 컴포넌트인 이유는 라벨과 aria-label을 useT로 번역하기 때문이다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useT } from '@/lib/i18n/useT';
 
 export interface AdminPageTab {

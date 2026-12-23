@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import type { EventWithCategory } from '@/types/gallery';
 import Pagination from '@/components/common/Pagination';
+import { useMounted } from '@/lib/useMounted';
 
 const LIMIT = 40;
 
@@ -40,7 +41,7 @@ export default function EventPicker({
   const t = useT();
   const pickerPlaceholder = placeholder ?? t('admin.eventPicker.title', '공연 선택');
   const pickerClearLabel = clearLabel ?? t('admin.eventPicker.clear', '선택 안 함');
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [open, setOpen] = useState(false);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -52,8 +53,6 @@ export default function EventPicker({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => setMounted(true), []);
 
   // 검색 입력 디바운스
   useEffect(() => {

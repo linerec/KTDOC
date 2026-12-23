@@ -13,7 +13,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useRouter } from 'next/navigation';
 import { useT } from '@/lib/i18n/useT';
 import type { AuditedVideo, VideoSource } from '@/lib/youtube/audit';

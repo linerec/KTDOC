@@ -11,7 +11,7 @@
  */
 
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { canSelfCheckIn } from '@/lib/isAdmin';
 import { hasMenuAccess, requireMenuAccess } from '@/lib/admin/permissions';

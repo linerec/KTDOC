@@ -14,7 +14,7 @@
  * 여러 건이면 모두 보여준다 — 하루에 두 개면 둘 다 챙겨야 하는 날이다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { EventWithCategory } from '@/types/gallery';
 import { formatEventDateIntl, formatEventTimeRange } from '@/types/gallery';
 import { useLanguage } from '@/contexts/LanguageContext';

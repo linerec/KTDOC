@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  APPLICANT_STEPS,
   MANUAL_RESPONSE_STATUSES,
   REG_TYPE_LABEL,
   RESPONSE_STATUSES,
   RESPONSE_STATUS_BADGE,
   RESPONSE_STATUS_LABEL,
+  applicantProgress,
   findRegTypeQuestion,
   regTypeOf,
   responseStatusLabel,
@@ -74,4 +76,18 @@ test('등록 유형을 읽고, 모르면 null 로 물러난다', () => {
   assert.equal(regTypeOf(questions, { q1_reg_type: 'zzz' }), null);
   // 등록 유형을 묻지 않는 신청서(특강·설문)
   assert.equal(regTypeOf([], { q1_reg_type: 'new' }), null);
+});
+
+test('applicantProgress — 처리 순서대로 앞으로만 나아간다', () => {
+  const steps = (['new', 'reviewing', 'accepted', 'enrolled'] as const).map(
+    (s) => applicantProgress(s)?.step
+  );
+  assert.deepEqual(steps, [0, 1, 2, 3]);
+  assert.equal(steps.at(-1), APPLICANT_STEPS.length - 1);
+});
+
+test('applicantProgress — 확인 필요는 확인 단계에서 멈춘 것, 거절·취소는 선이 없다', () => {
+  assert.deepEqual(applicantProgress('needs_info'), { step: 1, attention: true });
+  assert.equal(applicantProgress('declined'), null);
+  assert.equal(applicantProgress('cancelled'), null);
 });

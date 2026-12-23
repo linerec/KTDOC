@@ -2,7 +2,7 @@
  * Admin Glossary Songs List (말모이 — 노래 뷰)
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import GlossaryFilters from '@/components/admin/glossary/GlossaryFilters';
 import { auth } from '@/auth';

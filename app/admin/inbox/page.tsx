@@ -3,7 +3,7 @@
  * 내 알림 — 운영진이 보낸 알림을 회원 본인이 모아 보고, 읽음/삭제한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import { getInboxForUser } from '@/lib/push/notifications';

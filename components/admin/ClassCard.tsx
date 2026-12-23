@@ -8,7 +8,7 @@
  * 계산은 lib/programText의 formatClassSchedule이 맡는다(수업 상세와 같은 함수).
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { MyEnrollment } from '@/types/programs';
 import { useT } from '@/lib/i18n/useT';

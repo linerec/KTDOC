@@ -9,11 +9,12 @@
  * - 저장은 전체 매트릭스를 서버로 보내 덮어쓴다(서버가 admin 강제·고정 메뉴 보호).
  */
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n/useT';
 import { useRouter } from 'next/navigation';
 import type { MemberRole } from '@/types/members';
 import type { ToolRow } from '@/types/permissions';
+import SaveButton from '@/components/common/SaveButton';
 
 interface PermissionMatrixProps {
   rows: ToolRow[];
@@ -58,15 +59,16 @@ export default function PermissionMatrix({
 }: PermissionMatrixProps) {
   const t = useT();
   const router = useRouter();
-  const initialRef = useRef<CellMap>(buildInitial(rows, roles));
+  // 저장된 값. ref로 두면 저장 뒤에도 dirty가 다시 계산되지 않아 버튼이 계속 켜져 있다.
+  const [saved, setSaved] = useState<CellMap>(() => buildInitial(rows, roles));
   const [cells, setCells] = useState<CellMap>(() => buildInitial(rows, roles));
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  const dirty = useMemo(() => {
-    const init = initialRef.current;
-    return Object.keys(cells).some((k) => cells[k] !== init[k]);
-  }, [cells]);
+  const dirty = useMemo(
+    () => Object.keys(cells).some((k) => cells[k] !== saved[k]),
+    [cells, saved]
+  );
 
   function isLocked(row: ToolRow, role: MemberRole): boolean {
     return row.cells[role]?.locked ?? false;
@@ -122,7 +124,7 @@ export default function PermissionMatrix({
         });
         return;
       }
-      initialRef.current = { ...cells };
+      setSaved({ ...cells });
       setMessage({
         type: 'ok',
         text: t('admin.perm.saved', '저장되었습니다. 변경된 권한은 즉시 적용됩니다.'),
@@ -136,7 +138,7 @@ export default function PermissionMatrix({
   }
 
   function reset() {
-    setCells({ ...initialRef.current });
+    setCells({ ...saved });
     setMessage(null);
   }
 
@@ -189,11 +191,15 @@ export default function PermissionMatrix({
               {t('admin.perm.revert', '되돌리기')}
             </button>
           )}
-          <button type="button" className="admin-btn admin-btn-sm admin-btn-primary" onClick={save} disabled={!dirty || saving}>
-            {saving
-              ? t('admin.common.saving', '저장 중...')
-              : t('admin.perm.save', '변경사항 저장')}
-          </button>
+          <SaveButton
+            className="admin-btn admin-btn-sm admin-btn-primary"
+            onClick={save}
+            busy={saving}
+            failed={message?.type === 'err'}
+            disabled={!dirty}
+          >
+            {t('admin.perm.save', '변경사항 저장')}
+          </SaveButton>
         </div>
       </div>
 

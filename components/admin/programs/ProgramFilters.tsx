@@ -7,7 +7,7 @@
  * 문자열이 필요한 자리의 문구를 useT로 번역하기 때문이다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useT } from '@/lib/i18n/useT';
 import { programTypeLabel } from '@/lib/i18n/programLabels';
 import { PROGRAM_TYPES } from '@/types/programs';

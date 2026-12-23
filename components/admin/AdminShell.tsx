@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { useT } from '@/lib/i18n/useT';
@@ -102,13 +102,11 @@ export default function AdminShell({
           </Link>
         </div>
 
-        <nav className="admin-nav">
-          <AdminNavLinks
-            menus={menus}
-            activeHref={activeHref}
-            showStaffMarks={showStaffMarks}
-          />
-        </nav>
+        <AdminNavLinks
+          menus={menus}
+          activeHref={activeHref}
+          showStaffMarks={showStaffMarks}
+        />
 
         <div className="admin-sidebar-foot">
           <Link href="/admin/profile" className="admin-sidebar-user">

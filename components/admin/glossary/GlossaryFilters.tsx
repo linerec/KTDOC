@@ -2,7 +2,7 @@
 
 /** 말모이 목록 상단 필터 — 용어 뷰는 분류+검색, 노래 뷰는 검색만 */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { GlossaryCategoryWithCount } from '@/types/glossary';
 import { useT } from '@/lib/i18n/useT';
 import { useLocaleText } from '@/components/common/LocaleText';

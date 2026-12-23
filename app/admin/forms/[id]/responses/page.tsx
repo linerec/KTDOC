@@ -9,7 +9,7 @@
  */
 
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { notFound } from 'next/navigation';
 import T from '@/components/common/T';
 import { auth } from '@/auth';

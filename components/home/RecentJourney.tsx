@@ -15,7 +15,7 @@
  * 행사 당일 저녁에 배너가 사라진다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { getRecentPastEvents, getPublishedEventsOnDay } from '@/lib/d1';
 import { getCalendarConfig } from '@/lib/calendar';
 import { dayInTimeZone } from '@/lib/siteDay';

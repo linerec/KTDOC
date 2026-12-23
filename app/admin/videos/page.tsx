@@ -9,7 +9,7 @@
  * 뜬다). 평소에 볼 필요가 없는 화면이고, 봐야 할 때는 시스템이 먼저 말한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import { auditYouTubeVideos } from '@/lib/youtube/audit';

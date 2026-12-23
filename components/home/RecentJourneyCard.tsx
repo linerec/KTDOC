@@ -8,7 +8,7 @@
  * 홈에서는 둘이 섞여 있어 구분 자체가 정보가 된다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { EventWithCategory } from '@/types/gallery';
 import { formatEventDateIntl } from '@/types/gallery';

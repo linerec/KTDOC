@@ -80,6 +80,39 @@ export const APPLICANT_STATUS: Record<
   },
 };
 
+/** 신청자가 보는 네 단계. 라벨은 화면에서 labelKey로 번역한다. */
+export const APPLICANT_STEPS = [
+  { key: 'received', labelKey: 'admin.myApps.step.received', label: '접수' },
+  { key: 'reviewing', labelKey: 'admin.myApps.step.reviewing', label: '확인 중' },
+  { key: 'accepted', labelKey: 'admin.myApps.step.accepted', label: '승인' },
+  { key: 'enrolled', labelKey: 'admin.myApps.step.enrolled', label: '수업 배정' },
+] as const;
+
+/**
+ * 상태 → 지금 몇 번째 단계인가(0부터).
+ * '확인이 필요합니다'는 새 단계가 아니라 확인 단계에서 멈춘 것이다(attention).
+ * 거절·취소는 남은 길이 없으므로 null — 단계 선을 그리지 않는다.
+ */
+export function applicantProgress(
+  status: ResponseStatus
+): { step: number; attention: boolean } | null {
+  switch (status) {
+    case 'new':
+      return { step: 0, attention: false };
+    case 'reviewing':
+      return { step: 1, attention: false };
+    case 'needs_info':
+      return { step: 1, attention: true };
+    case 'accepted':
+      return { step: 2, attention: false };
+    case 'enrolled':
+      return { step: 3, attention: false };
+    case 'declined':
+    case 'cancelled':
+      return null;
+  }
+}
+
 /** 접수부터 처리 끝까지의 순서. 필터 목록이 이 순서로 뜬다. */
 export const RESPONSE_STATUSES: ResponseStatus[] = [
   'new',

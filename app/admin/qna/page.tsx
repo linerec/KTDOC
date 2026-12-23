@@ -3,7 +3,7 @@
  * Q&A 열람 — 선생님이 미리 등록한 공통·공연별 질문/답변 (원생·학부모·선생님)
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { auth } from '@/auth';
 import { hasMenuAccess, requireMenuAccess } from '@/lib/admin/permissions';

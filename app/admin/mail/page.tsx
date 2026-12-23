@@ -5,7 +5,7 @@
  * 사이트 기능들은 lib/mail의 notifyEvent('이벤트키', …)로 여기 설정을 따른다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';

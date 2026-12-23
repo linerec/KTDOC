@@ -13,7 +13,7 @@
  * 와서 그 포스터 앞에 멈춘다(lib/library/anchor.ts). 도착한 카드는 CSS `:target`이 잠깐 비춘다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import SiteViewLink from '@/components/common/SiteViewLink';
 import type { EventWithCategory } from '@/types/gallery';
 import { useT } from '@/lib/i18n/useT';

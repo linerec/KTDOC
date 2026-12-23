@@ -8,7 +8,7 @@
  */
 
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { Metadata } from 'next';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';

@@ -15,6 +15,7 @@ import {
   type HeaderStatePair,
 } from '@/lib/headerBackground';
 import { useHeaderSettings } from '@/contexts/HeaderSettingsContext';
+import { useMounted } from '@/lib/useMounted';
 
 const SETTING_KEY = 'header.background';
 
@@ -35,7 +36,7 @@ function readInitial(): HeaderBackground {
 export default function HeaderBackgroundEditor() {
   const router = useRouter();
   const { logo, setLogo, align, setAlign } = useHeaderSettings();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [open, setOpen] = useState(false);
   const [bg, setBg] = useState<HeaderBackground>(DEFAULT_HEADER_BACKGROUND);
   const [saving, setSaving] = useState(false);
@@ -61,8 +62,6 @@ export default function HeaderBackgroundEditor() {
     logo: DEFAULT_HEADER_BACKGROUND.logo,
     align: DEFAULT_HEADER_BACKGROUND.align,
   });
-
-  useEffect(() => setMounted(true), []);
 
   // 미리보기: 값이 바뀔 때마다 실제 헤더에 실시간 반영
   useEffect(() => {

@@ -3,7 +3,7 @@
  * 공연 쇼케이스 → 연도별 갤러리 아카이브로 연결하는 브리지 밴드.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import IntlObject from '@/components/common/IntlObject';
 
 export default function ArchiveBridge() {

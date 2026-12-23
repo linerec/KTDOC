@@ -6,7 +6,8 @@
  * 클릭 시 상세 페이지로 이동
  */
 
-import Link from 'next/link';
+import { ViewTransition } from 'react';
+import Link from '@/components/common/AppLink';
 import Image from 'next/image';
 import type { EventWithCategory } from '@/types/gallery';
 import { formatEventDateIntl, formatEventTimeRange } from '@/types/gallery';
@@ -41,33 +42,38 @@ export default function EventCard({
   // Thumbnail priority: thumbnail_url > poster_url > first_image_url
   const imageUrl = event.thumbnail_url || event.poster_url || event.first_image_url;
 
+  const href = `/gallery/${event.year}/${event.slug}`;
+
   return (
     <Link
-      href={`/gallery/${event.year}/${event.slug}`}
+      href={href}
       className="gallery-event-card"
       aria-label={messages['gallery.card.viewDetails'] || 'View event details'}
     >
-      <div className="gallery-event-card-image">
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={title}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="gallery-event-card-img"
-          />
-        ) : (
-          <div className="gallery-event-card-placeholder" aria-hidden="true">
-            <span>춤누리</span>
-          </div>
-        )}
-        {event.is_featured === 1 && (
-          <span className="gallery-event-card-featured">
-            {messages['common.featured'] || 'Featured'}
-          </span>
-        )}
-        <VideoBadge count={event.video_count} />
-      </div>
+      {/* 누른 사진이 상세의 첫 그림으로 커진다 — 무엇을 열었는지 눈이 따라간다 */}
+      <ViewTransition name={`event-photo-${event.id}`} share="photo-morph" default="none">
+        <div className="gallery-event-card-image">
+          {imageUrl ? (
+            <Image
+              src={imageUrl}
+              alt={title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="gallery-event-card-img"
+            />
+          ) : (
+            <div className="gallery-event-card-placeholder" aria-hidden="true">
+              <span>춤누리</span>
+            </div>
+          )}
+          {event.is_featured === 1 && (
+            <span className="gallery-event-card-featured">
+              {messages['common.featured'] || 'Featured'}
+            </span>
+          )}
+          <VideoBadge count={event.video_count} />
+        </div>
+      </ViewTransition>
       <div className="gallery-event-card-content">
         <span className="gallery-event-card-date">
           {formattedDate}

@@ -5,7 +5,7 @@
  * 저작권 자료를 담는 자리라 admin 전용으로 fail-closed.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import VaultIntro from '@/components/admin/resources/VaultIntro';
 import VaultList from '@/components/admin/resources/VaultList';

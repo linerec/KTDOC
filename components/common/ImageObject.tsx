@@ -8,6 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useBuilder } from '@/contexts/BuilderContext';
 import { isAdmin } from '@/lib/isAdmin';
 import { uploadImageFile } from '@/lib/uploadClient';
+import { useMounted } from '@/lib/useMounted';
 
 /**
  * 같은 keycode를 쓰는 ImageObject 인스턴스들끼리 갱신을 동기화하기 위한 이벤트.
@@ -79,13 +80,9 @@ export default function ImageObject({
   const [uploading, setUploading] = useState(false);
   const [editAltKo, setEditAltKo] = useState('');
   const [editAltEn, setEditAltEn] = useState('');
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const canEdit = isLogin !== undefined ? isLogin : isAdmin(session);
   const isEditable = canEdit && isEditMode && !disableInlineEdit;

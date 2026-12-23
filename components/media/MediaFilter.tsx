@@ -6,7 +6,7 @@
  * searchParams(category) 링크 방식 — 서버 컴포넌트가 필터된 목록을 다시 렌더한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import type { NewsCategory } from '@/types/news';
 import IntlObject from '@/components/common/IntlObject';
 

@@ -10,7 +10,7 @@
  * 이제 applyMode 를 상세 페이지에서 받아 그대로 따른다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ApplyButton } from '@/components/classes/ApplyModal';
 import type { ProgramDetail } from '@/types/programs';

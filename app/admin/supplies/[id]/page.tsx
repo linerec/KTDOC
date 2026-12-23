@@ -4,7 +4,7 @@
 
 import { notFound } from 'next/navigation';
 import T from '@/components/common/T';
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { requireMenuAccess } from '@/lib/admin/permissions';
 import { getSupplyItemById, getGlossaryTerms } from '@/lib/d1';

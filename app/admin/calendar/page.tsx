@@ -3,7 +3,7 @@
  * 관리자가 공개 .ics 피드를 켜고(이름/설명/타임존/포함범위) 구독 주소를 원생·선생님에게 공유한다.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import T from '@/components/common/T';
 import { headers } from 'next/headers';
 import { auth } from '@/auth';
