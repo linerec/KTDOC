@@ -26,6 +26,13 @@ export default async function Hero() {
         <span className="ink-blob ink-blob--gold" />
         <span className="ink-blob ink-blob--ivory" />
       </div>
+      {/* 제목 옆에 풀려 내려오는 명주 수건. 자리와 재생은 HeroInk가 정한다 */}
+      <div className="hero-silk" aria-hidden="true">
+        <video muted playsInline preload="none">
+          <source src="/assets/video/hero-hansam.webm" type="video/webm" />
+          <source src="/assets/video/hero-hansam.mp4" type="video/mp4" />
+        </video>
+      </div>
       <div className="hero-container">
         {/* Bottom - Content Grid */}
         <div className="hero-content-grid">

@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import IntlObject from '@/components/common/IntlObject';
+import HeroInk from '@/components/HeroInk';
 
 export function HeroText() {
     return (
         <div className="hero-left">
+            <HeroInk />
             <div className="hero-title-wrapper">
                 <p className="hero-kicker">
                     <IntlObject keycode="hero.kicker" />

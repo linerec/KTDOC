@@ -935,6 +935,114 @@ ul {
   text-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
 }
 
+/* 붓글씨(components/HeroInk.tsx)가 쓸 때까지 글을 비워 둔다. 스크립트가 늦거나 죽어도
+   글은 나와야 하므로, 숨김은 스스로 풀리는 애니메이션으로만 건다. */
+.hero-title-line {
+  opacity: 0;
+  animation: heroTitleFallback 500ms ease-out 2200ms forwards;
+}
+
+.hero-title[data-ink='writing'] .hero-title-line {
+  animation: none;
+}
+
+.hero-title[data-ink='done'] .hero-title-line {
+  animation: none;
+  opacity: 1;
+  transition: opacity 320ms linear;
+}
+
+@keyframes heroTitleFallback {
+  to {
+    opacity: 1;
+  }
+}
+
+/* .hero-left가 z-index를 가진 스태킹 컨텍스트라 -1은 '글 뒤, 배경 앞'이다 */
+.hero-ink-canvas {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-ink-canvas[data-done='true'] {
+  opacity: 0;
+  transition: opacity 120ms linear 300ms;
+}
+
+/* '춤누리' 낙관 — 글씨를 다 쓴 뒤 한 번 찍힌다 */
+.hero-seal {
+  position: absolute;
+  z-index: -1;
+  background: url('/assets/images/hero-seal.webp') center / 100% 100% no-repeat;
+  opacity: 0;
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+
+.hero-seal[data-on='true'] {
+  opacity: 0.95;
+  animation: heroSealStamp 460ms ease-out;
+}
+
+@keyframes heroSealStamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.75);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(0.93);
+  }
+  100% {
+    opacity: 0.95;
+    transform: rotate(-2deg) scale(1);
+  }
+}
+
+/* 제목 옆의 명주 수건. 검은 바탕 영상이라 screen으로 얹는다. 히어로는 두 테마 모두 어두워
+   뒤집을 필요가 없다. 비네트(z:1)보다 앞, 본문(.hero-container, z:2)보다 뒤에 온다. */
+.hero-silk {
+  position: absolute;
+  z-index: 1;
+  aspect-ratio: 768 / 720;
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.hero-silk[data-state='on'],
+.hero-silk[data-state='still'] {
+  opacity: 0.94;
+}
+
+.hero-silk[data-state='still'] {
+  background: url('/assets/video/hero-hansam.jpg') center / 100% 100% no-repeat;
+  transition: opacity 600ms ease-out;
+}
+
+.hero-silk video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-silk[data-state='still'] video {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title-line {
+    opacity: 1;
+    animation: none;
+  }
+
+  .hero-seal[data-on='true'] {
+    animation: none;
+  }
+}
+
 .hero-title span {
   display: block;
 }

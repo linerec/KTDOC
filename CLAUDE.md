@@ -340,7 +340,7 @@ ResizeObserver로 실높이를 재서 문서 루트에 발행한다:
 ## 배경 영상 (섹션 뒤에 까는 루프)
 
 `public/assets/video/`에 mp4 + webm + 포스터 jpg 3종으로 둔다. 현재
-`sansu-*`(홈 하단 산수)와 `mission-hansam`(소개 미션)이 있다.
+`sansu-*`(홈 하단 산수)·`mission-hansam`(소개 미션)·`hero-hansam`(홈 제목 옆 수건)이 있다.
 소재는 로컬 리그로 만든다 — 절차는 KBNWorks의 `site-background-video` 스킬.
 
 1. **소스는 검은 바탕에 밝은 형상 한 벌**이고, 테마마다 블렌드가 뒤집힌다.
@@ -364,6 +364,11 @@ ResizeObserver로 실높이를 재서 문서 루트에 발행한다:
    바탕+`screen`으로 **따로 그린 두 벌**이다 — 붉은 해와 먹 소나무는 invert로 뒤집으면
    성립하지 않는다. 세로 화면용(`-tall`)까지 네 벌이고 `SansuLandscape.tsx`가 필요한 한
    벌만 받는다. 생성 모델이 아니라 코드로 그린다: `scripts/sansu/render.sh`.
+7. **`hero-hansam`은 `mission-hansam`을 다시 편집한 것**이다(`scripts/hero/silk.py`). 앞 5.5초는
+   풀림, 뒤 8초는 흔들림이고 `HeroInk`가 뒤만 반복한다(`loop` 아님). 히어로는 두 테마 모두
+   어두워 `screen` 하나로 충분하다. 자리는 `placeSilk`(`lib/heroBrush.ts`)가 수건의 윤곽으로
+   재서 정한다 — 영상을 다시 뽑으면 `SILK_ROWS`와 `SWAY_AT`도 함께 고친다. 제목 옆에 새
+   요소를 놓으면 `HeroInk`의 `words` 목록에 더해야 수건이 그것을 피한다.
 
 ## 관리 콘솔 테마 (라이트 기본 / 다크 전환) — 콘솔 한정
 
