@@ -58,28 +58,54 @@ function grain(n: number, cells: number, seed: number): Float32Array {
   return out;
 }
 
+/** 결이 있는 얼룩 — 번지는 가장자리가 동그랗지 않게 */
+function rough(n: number): Float32Array {
+  const wide = grain(n, 5, 11), mid = grain(n, 13, 29), fine = grain(n, 37, 53);
+  return wide.map((w, i) => w * 0.9 + mid[i] * 0.5 + fine[i] * 0.22);
+}
+
+/** (cx, cy)에서 바깥으로 번질 때 자리마다 닿는 시각 */
+function spread(n: number, cx: number, cy: number, start: number, pace: number, ragged: number, r: Float32Array) {
+  return Float32Array.from({ length: n * n }, (_, i) => {
+    const px = ((i % n) + 0.5) / n, py = (Math.floor(i / n) + 0.5) / n;
+    return start + Math.hypot((px - cx) / 0.62, (py - cy) / 0.66) * pace + r[i] * ragged;
+  });
+}
+
 /**
  * 자리마다 먹빛 사진이 떠오르는 시각(develop)과 색이 닿는 시각(bloom).
  * 사진은 붓이 지나간 뒤에 떠오르고, 색은 가운데에서 바깥으로 번진다.
  */
 export function arrivals(n: number): { develop: Float32Array; bloom: Float32Array } {
-  const develop = new Float32Array(n * n), bloom = new Float32Array(n * n);
-  const wide = grain(n, 5, 11), mid = grain(n, 13, 29), fine = grain(n, 37, 53);
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const px = (x + 0.5) / n, py = (y + 0.5) / n, i = y * n + x;
-      let first = Infinity;
-      for (const s of STROKES) {
-        const dx = s.to[0] - s.from[0], dy = s.to[1] - s.from[1], len = Math.hypot(dx, dy);
-        const u = ((px - s.from[0]) * dx + (py - s.from[1]) * dy) / (len * len);
-        const off = Math.abs((py - s.from[1]) * dx - (px - s.from[0]) * dy) / len;
-        // 획의 폭을 벗어나면 이웃 획이 올 때까지 기다린다
-        first = Math.min(first, passes(s, u) + Math.max(0, off - s.half) * 9);
-      }
-      const rough = wide[i] * 0.9 + mid[i] * 0.5 + fine[i] * 0.22;
-      develop[i] = first + 0.22 + rough * 0.25;
-      bloom[i] = 1.75 + Math.hypot((px - 0.54) / 0.62, (py - 0.58) / 0.66) * 1.55 + rough * 0.85;
+  const r = rough(n);
+  const develop = r.map((v, i) => {
+    const px = ((i % n) + 0.5) / n, py = (Math.floor(i / n) + 0.5) / n;
+    let first = Infinity;
+    for (const s of STROKES) {
+      const dx = s.to[0] - s.from[0], dy = s.to[1] - s.from[1], len = Math.hypot(dx, dy);
+      const u = ((px - s.from[0]) * dx + (py - s.from[1]) * dy) / (len * len);
+      const off = Math.abs((py - s.from[1]) * dx - (px - s.from[0]) * dy) / len;
+      // 획의 폭을 벗어나면 이웃 획이 올 때까지 기다린다
+      first = Math.min(first, passes(s, u) + Math.max(0, off - s.half) * 9);
     }
-  }
-  return { develop, bloom };
+    return first + 0.22 + v * 0.25;
+  });
+  return { develop, bloom: spread(n, 0.54, 0.58, 1.75, 1.55, 0.85, r) };
+}
+
+/**
+ * 겹으로 나눈 사진의 무대 순서(초). 한지 막이 족자처럼 펼쳐지고, 그 앞에 사람이 먹 그림자로
+ * 나타나 색을 얻고, 국화는 **그 뒤에** 핀다. 가려진 국화는 그려져 있지 않으므로
+ * (`scripts/mission/layers.py`) 이 순서를 바꾸면 빈자리가 드러난다.
+ */
+export const STAGE = { unroll: 0.7, unrolled: 2.15, figure: 1.95, step: 2, wake: 2.35, flower: 3, end: 5.4 };
+export const FORM = 0.6;
+
+export function stageArrivals(n: number) {
+  const r = rough(n);
+  return {
+    figure: spread(n, 0.56, 0.6, STAGE.figure, 0.75, 0.3, r),
+    color: spread(n, 0.6, 0.62, 2.75, 1.4, 0.6, r),
+    flower: spread(n, 0.48, 0.49, STAGE.flower, 1.6, 0.6, r),
+  };
 }

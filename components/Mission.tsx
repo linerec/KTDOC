@@ -37,18 +37,24 @@ export default function Mission() {
                         <div className="mission-wash" />
                         <div className="mission-gild" />
                         <div className="mission-ply">
-                            <div className="mission-brush">
-                                <div className="mission-photo">
-                                    <ImageObject
-                                        keycode="image.mission.photo"
-                                        fill
-                                        sizes="(max-width: 900px) 100vw, 42vw"
-                                        className="mission-image"
-                                        containerClassName="mission-media-fill"
-                                        fallbackSrc="/assets/images/site/sogo-stage.jpg"
-                                        imageStyle={{ objectFit: 'cover', objectPosition: 'center' }}
-                                    />
+                            <div className="mission-scene">
+                                <div className="mission-brush">
+                                    <div className="mission-photo">
+                                        <ImageObject
+                                            keycode="image.mission.photo"
+                                            fill
+                                            sizes="(max-width: 900px) 100vw, 42vw"
+                                            className="mission-image"
+                                            containerClassName="mission-media-fill"
+                                            fallbackSrc="/assets/images/site/sogo-stage.jpg"
+                                            imageStyle={{ objectFit: 'cover', objectPosition: 'center' }}
+                                        />
+                                    </div>
+                                    {/* 겹으로 나눈 사진의 뒤(한지 막)와 앞(사람). MissionInk가 data-layers를
+                                        켤 때만 보이고, 그 전에는 위의 사진 한 장이 보인다 */}
+                                    <div className="mission-panel"><i /></div>
                                 </div>
+                                <div className="mission-figure"><i /></div>
                             </div>
                             <MissionInk />
                         </div>

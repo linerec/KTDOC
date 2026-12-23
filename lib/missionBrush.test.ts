@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import sharp from 'sharp';
-import { arrivals, BLOOM, DEVELOP, END, passes, reach, STROKES } from './missionBrush.ts';
+import { arrivals, BLOOM, DEVELOP, END, passes, reach, STROKES, FORM, STAGE, stageArrivals } from './missionBrush.ts';
 
 const N = 200;
 const alpha = (name: string) =>
@@ -51,4 +51,15 @@ test('붓이 닿은 곳은 끝나기 전에 모두 색을 되찾는다', async (
     if (layers.every((l) => l[i] < 20)) continue;
     assert.ok(develop[i] + DEVELOP <= END && bloom[i] + BLOOM <= END, `${i}: ${develop[i]} ${bloom[i]}`);
   }
+});
+
+test('국화는 사람이 다 나타난 자리에서만 핀다 — 가려진 국화는 그려져 있지 않다', () => {
+  const n = 144, { figure, color, flower } = stageArrivals(n);
+  for (let i = 0; i < n * n; i++) {
+    const x = ((i % n) + 0.5) / n, y = (Math.floor(i / n) + 0.5) / n;
+    if (x < 0.4 || x > 0.8 || y < 0.36 || y > 0.94) continue; // 한지 막에서 사람이 가리는 자리
+    assert.ok(flower[i] + FORM <= STAGE.end, '장면이 끝나기 전에 다 피어야 CSS로 넘어갈 때 튀지 않는다');
+    assert.ok(flower[i] >= figure[i] + FORM, `(${x.toFixed(2)}, ${y.toFixed(2)}) 국화 ${flower[i]} < 사람 ${figure[i] + FORM}`);
+  }
+  for (const when of [figure, color]) assert.ok(Math.max(...when) + FORM <= STAGE.end);
 });
