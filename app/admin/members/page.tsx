@@ -4,7 +4,7 @@
  * 접근: 운영진(선생님·관리자). 역할 변경은 관리자만.
  */
 
-import Link from 'next/link';
+import Link from '@/components/common/AppLink';
 import { auth } from '@/auth';
 import { isAdmin } from '@/lib/isAdmin';
 import { requireMenuAccess } from '@/lib/admin/permissions';
@@ -85,7 +85,9 @@ export default async function AdminMembersPage({ searchParams }: PageProps) {
         </div>
       </div>
 
-      {canManageRoles && <TestAccountsPanel />}
+      {canManageRoles && (
+        <TestAccountsPanel password={process.env.TEST_ACCOUNT_PASSWORD || null} />
+      )}
 
       {counts.pending > 0 && (
         <div className="admin-callout">

@@ -3,9 +3,11 @@
  *
  * - 데이터 단일 출처는 testAccounts.json 이며, 회원 관리 화면(게시 패널)과
  *   시드 스크립트(scripts/seedTestAccounts.mjs)가 같은 파일을 공유한다.
- * - 비밀번호는 의도적으로 평문 공개된다(회원 관리 화면에 게시). 실제 회원 데이터가 아닌
- *   점검용 계정이므로 분실 방지를 위해 노출한다.
- * - 계정 생성/리셋: `npm run seed:test`
+ * - **비밀번호는 여기에 두지 않는다.** 저장소가 공개이고, 이 파일은 클라이언트 번들에도
+ *   실린다 — JSON에 적으면 화면에서 가려도 누구나 받을 수 있다. 값은 환경변수
+ *   TEST_ACCOUNT_PASSWORD 하나이고, 화면에는 서버(app/admin/members/page.tsx)가
+ *   관리자에게만 prop으로 내려 준다.
+ * - 계정 생성/리셋: `npm run seed:test` (환경변수가 없으면 멈춘다)
  */
 import type { MemberRole } from '@/types/members';
 import accounts from './testAccounts.json';
@@ -13,7 +15,6 @@ import accounts from './testAccounts.json';
 export interface TestAccount {
   role: MemberRole;
   email: string;
-  password: string;
   name: string;
   /** 원생: 입학년도 */
   enrollmentYear?: number;

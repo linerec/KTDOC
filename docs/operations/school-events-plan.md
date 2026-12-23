@@ -1274,7 +1274,7 @@ git commit -m "feat(gallery): 학내 행사 상세에 종류 뱃지와 참여 �
 
 - [ ] **Step 2: teacher 계정으로 실제 확인**
 
-`teacher.test@ktdoc.org` / `Test1234!` 로 로그인해서:
+`teacher.test@ktdoc.org` / `<TEST_ACCOUNT_PASSWORD>` 로 로그인해서:
 - 사이드바에 "공연 · 행사 관리"가 보이는지
 - 새 행사를 만들고 **저장이 되는지**(API 권한이 열렸는지 — 여기서 403이 나면 Task 2가 덜 된 것)
 - 사진 업로드가 되는지

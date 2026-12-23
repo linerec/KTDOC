@@ -3,7 +3,9 @@
  * 테스트(샘플) 계정 시드 — 원생·선생님·학부모 고정 계정을 생성/리셋한다.
  *
  * 특징:
- *  - 멱등: 이메일 기준 upsert. 매 실행마다 비밀번호를 게시값으로 리셋하고 status=active 보장.
+ *  - 멱등: 이메일 기준 upsert. 매 실행마다 비밀번호를 환경변수 값으로 리셋하고 status=active 보장.
+ *  - 비밀번호는 TEST_ACCOUNT_PASSWORD(.env.local)에서만 읽는다. 없거나 짧으면 DB에 닿기 전에 멈춘다.
+ *    저장소에도 실행 로그에도 값을 남기지 않는다.
  *  - 학부모는 자녀(테스트 원생)와 student_guardians로 연결한다(원생을 먼저 시드).
  *  - 데이터 단일 출처: lib/testAccounts.json (회원 관리 화면 게시 패널과 공유).
  *
@@ -38,6 +40,16 @@ loadEnv('.env.local');
 
 const accounts = JSON.parse(readFileSync(join(root, 'lib/testAccounts.json'), 'utf8'));
 
+const TEST_PASSWORD = process.env.TEST_ACCOUNT_PASSWORD ?? '';
+if (TEST_PASSWORD.length < 12) {
+  console.error(
+    TEST_PASSWORD
+      ? 'TEST_ACCOUNT_PASSWORD가 너무 짧습니다(12자 이상). 아무것도 바꾸지 않고 멈춥니다.'
+      : 'TEST_ACCOUNT_PASSWORD가 없습니다. .env.local에 넣고 다시 실행하세요. 아무것도 바꾸지 않고 멈춥니다.'
+  );
+  process.exit(1);
+}
+
 const mysql = (await import('mysql2/promise')).default;
 const bcrypt = (await import('bcryptjs')).default;
 
@@ -59,9 +71,9 @@ async function q(sql, params) {
   return rows;
 }
 
-/** 이메일 기준 upsert. 비밀번호·역할·상태(active)·이름·입학년도를 항상 게시값으로 맞춘다. */
+/** 이메일 기준 upsert. 비밀번호는 환경변수 값, 역할·상태(active)·이름·입학년도는 게시값으로 맞춘다. */
 async function upsertUser(acc) {
-  const hash = await bcrypt.hash(acc.password, 12);
+  const hash = await bcrypt.hash(TEST_PASSWORD, 12);
   const existing = await q('SELECT id FROM users WHERE email = ?', [acc.email]);
   if (existing.length) {
     const id = existing[0].id;
@@ -125,7 +137,7 @@ try {
       extra = studentId ? ' → 자녀 연결됨' : ' → 자녀 미연결(원생 없음/중복)';
     }
     console.log(
-      `${created ? '생성' : '갱신'}: [${acc.role}] ${acc.name} <${acc.email}> pw=${acc.password}${extra}`
+      `${created ? '생성' : '갱신'}: [${acc.role}] ${acc.name} <${acc.email}>${extra}`
     );
   }
 
