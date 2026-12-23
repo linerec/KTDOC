@@ -117,6 +117,7 @@ const conn = await mysql.createConnection({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  allowPublicKeyRetrieval: true, // 이유는 lib/db.ts
 });
 const [members] = await conn.query(
   `SELECT email, name, email_opt_in FROM users WHERE email IN (${targets.map(() => '?').join(',')})`,

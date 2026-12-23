@@ -73,6 +73,7 @@ function mysqlPool() {
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
+      allowPublicKeyRetrieval: true, // 이유는 lib/db.ts
       waitForConnections: true,
       connectionLimit: 3,
     });

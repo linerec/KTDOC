@@ -218,6 +218,7 @@ async function run() {
   if (DB_HOST && DB_USER && DB_NAME) {
     const conn = await mysql.createConnection({
       host: DB_HOST, port: Number(DB_PORT ?? 3306), user: DB_USER, password: DB_PASSWORD, database: DB_NAME,
+      allowPublicKeyRetrieval: true, // 이유는 lib/db.ts
     });
     try {
       const [rows] = await conn.execute('SELECT id, profile_photo_url FROM users WHERE profile_photo_url IS NOT NULL AND profile_photo_url != ""');

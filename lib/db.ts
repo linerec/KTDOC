@@ -13,6 +13,10 @@ const pool =
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+    // mysql2 3.26부터 TLS 없는 연결은 서버 공개키를 받아 오지 않는 것이 기본이다. 그러면
+    // DB 서버가 재시작돼 인증 캐시가 빌 때 caching_sha2 계정의 접속이 통째로 거절된다.
+    // 예전 동작을 유지한다. DB를 TLS로 연결하게 되면(ssl 옵션) 이 줄은 지운다.
+    allowPublicKeyRetrieval: true,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,

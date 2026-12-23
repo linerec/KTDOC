@@ -58,6 +58,7 @@ const conn = await mysql.createConnection({
   user: DB_USER,
   password: DB_PASSWORD,
   database: DB_NAME,
+  allowPublicKeyRetrieval: true, // 이유는 lib/db.ts
   multipleStatements: false,
 });
 

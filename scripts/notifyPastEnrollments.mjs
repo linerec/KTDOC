@@ -87,6 +87,7 @@ const conn = await mysql.createConnection({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  allowPublicKeyRetrieval: true, // 이유는 lib/db.ts
 });
 const [members] = await conn.query(
   `SELECT id, name, email, role FROM users WHERE id IN (${ids.map(() => '?').join(',')})`,
