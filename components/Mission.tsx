@@ -2,8 +2,12 @@
 
 import IntlObject from '@/components/common/IntlObject';
 import ImageObject from '@/components/common/ImageObject';
+import MissionInk from '@/components/MissionInk';
+import { useBuilder } from '@/contexts/BuilderContext';
 
 export default function Mission() {
+    const { isEditMode } = useBuilder();
+
     return (
         <section id="mission" className="mission-section" aria-labelledby="mission-title">
             {/* 한삼 자락이 그리는 궤적 — 춤의 선이 곧 붓의 획이라는 자리.
@@ -25,16 +29,30 @@ export default function Mission() {
             </div>
 
             <div className="mission-shell">
+                {/* 사진은 네모 칸이 아니라 붓 자국 안에 담긴다. 옅은 먹 번짐(wash) 위에 붓 자국
+                    (brush)이 앉고, 사진은 그 안에서 가장자리가 먹으로 스며든다. 편집 모드에서는
+                    연필 버튼이 가려지지 않게 자국을 걷고 사진을 네모 그대로 보여 준다. */}
                 <div className="mission-media" aria-hidden="true">
-                    <ImageObject
-                        keycode="image.mission.photo"
-                        fill
-                        sizes="(max-width: 900px) 100vw, 42vw"
-                        className="mission-image"
-                        containerClassName="mission-media-fill"
-                        fallbackSrc="/assets/images/site/sogo-stage.jpg"
-                        imageStyle={{ objectFit: 'contain', objectPosition: 'center' }}
-                    />
+                    <div className="mission-art" data-edit={isEditMode || undefined}>
+                        <div className="mission-wash" />
+                        <div className="mission-gild" />
+                        <div className="mission-ply">
+                            <div className="mission-brush">
+                                <div className="mission-photo">
+                                    <ImageObject
+                                        keycode="image.mission.photo"
+                                        fill
+                                        sizes="(max-width: 900px) 100vw, 42vw"
+                                        className="mission-image"
+                                        containerClassName="mission-media-fill"
+                                        fallbackSrc="/assets/images/site/sogo-stage.jpg"
+                                        imageStyle={{ objectFit: 'cover', objectPosition: 'center' }}
+                                    />
+                                </div>
+                            </div>
+                            <MissionInk />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="mission-copy">
